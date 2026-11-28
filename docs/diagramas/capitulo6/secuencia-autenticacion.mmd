@@ -1,0 +1,19 @@
+sequenceDiagram
+ participant P0 as Navegador Angular
+ participant P1 as API / Security
+ participant P2 as AuthController
+ participant P3 as Data / JPA
+ participant P4 as MySQL
+ P0->>P1: GET /api/auth/csrf
+ P1->>P0: Token CSRF y cookie XSRF-TOKEN
+ P0->>P2: POST /auth/login + CSRF
+ P2->>P3: Buscar usuario por correo
+ P3->>P4: SELECT users
+ P4->>P3: Fila de usuario
+ P3->>P2: Usuario y hash almacenado
+ P2->>P3: Registrar sesión tras BCrypt.matches
+ P3->>P4: INSERT auth_sessions / audit_logs
+ P2->>P0: JWT en cookie HttpOnly; expira en 1 hora
+ P0->>P1: GET /auth/me + cookie
+ P1->>P3: Validar token, sesión activa y usuario
+ P1->>P0: Identidad y tiendas administradas

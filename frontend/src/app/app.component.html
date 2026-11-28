@@ -4,7 +4,12 @@
   <fy-auth (authenticated)="authenticated($event)" />
 } @else {
   <div class="app-shell">
-    <aside class="sidebar" [class.mobile-open]="mobileNav">
+    <aside
+      #navigation
+      id="main-navigation"
+      class="sidebar"
+      [class.mobile-open]="mobileNav"
+    >
       <a class="brand" href="/">Fiado<span>Ya</span><b>F</b></a>
       <p class="sidebar-caption">GESTIÓN DE CRÉDITOS</p>
       <nav aria-label="Navegación principal">
@@ -30,9 +35,14 @@
     <div class="workspace">
       <header class="topbar">
         <button
+          #navigationToggle
           class="mobile-toggle secondary"
           type="button"
-          aria-label="Abrir navegación"
+          [attr.aria-label]="
+            mobileNav ? 'Cerrar navegación' : 'Abrir navegación'
+          "
+          [attr.aria-expanded]="mobileNav"
+          aria-controls="main-navigation"
           (click)="mobileNav = !mobileNav"
         >
           ☰
@@ -54,7 +64,7 @@
               <option [ngValue]="null">Sin establecimiento asignado</option>
             }
           </select>
-          <details id="store-help" class="inline-help">
+          <details fyDismissHelp id="store-help" class="inline-help">
             <summary aria-label="Ayuda: establecimiento activo">?</summary>
             <p>
               Selecciona el comercio autorizado que deseas consultar. Ejemplo:

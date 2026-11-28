@@ -3,6 +3,7 @@ import { Component, input, output, inject, effect } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { CommonModule } from "@angular/common";
 import { ApiService } from "../core/api.service";
+import { createOperationKey } from "../core/operation-key";
 import { FieldComponent } from "../shared/field.component";
 @Component({
   selector: "fy-pos",
@@ -254,6 +255,7 @@ export class PointOfSaleComponent {
   success = "";
   busy = false;
   private operationKey = "";
+  private revision = 0;
   constructor() {
     effect(() => {
       this.storeId();
@@ -300,6 +302,7 @@ export class PointOfSaleComponent {
     this.invalidate();
   }
   invalidate() {
+    this.revision++;
     this.simulation = null;
     this.operationKey = "";
     this.error = "";
@@ -317,18 +320,31 @@ export class PointOfSaleComponent {
     };
   }
   async simulate() {
+    if (this.busy) return;
+    this.invalidate();
+    const revision = this.revision;
     try {
       this.busy = true;
       this.error = "";
       try {
-        this.simulation = await this.api.post(
+        const operationKey = createOperationKey();
+        const simulation = await this.api.post(
           `/stores/${this.storeId()}/sales/simulate`,
           this.payload(),
         );
-        this.operationKey = crypto.randomUUID();
+        if (revision !== this.revision) return;
+        this.operationKey = operationKey;
+        this.simulation = simulation;
       } catch (error: any) {
-        this.error =
-          error.error?.message ?? "No fue posible simular la compra.";
+        if (revision === this.revision) {
+          this.simulation = null;
+          this.operationKey = "";
+          this.error =
+            error.error?.message ??
+            (error instanceof Error
+              ? error.message
+              : "No fue posible simular la compra.");
+        }
       } finally {
         this.busy = false;
       }
@@ -338,7 +354,7 @@ export class PointOfSaleComponent {
   }
   async confirm() {
     try {
-      if (!this.simulation) return;
+      if (this.busy || !this.simulation || !this.operationKey) return;
       this.busy = true;
       this.error = "";
       try {

@@ -13,3 +13,5 @@
 11. Salir revoca las sesiones activas del usuario. La sesión también expira después de una hora.
 
 En demostración, la plataforma ajusta la fecha desde Configuración; el banner identifica el entorno y la fecha simulada. El reloj no modifica las fechas reales del equipo y se reinicia al reiniciar la API.
+
+El menú plegable de móvil se cierra al tocar fuera, elegir una sección o pulsar Escape. Las ayudas de interrogación se cierran al tocar fuera, pulsar Escape, pasar con Tab a otro control o abrir otra ayuda. Tocar el texto de una ayuda lo mantiene abierto; Escape devuelve el foco al botón que la abrió.

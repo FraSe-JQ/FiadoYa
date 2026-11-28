@@ -1,0 +1,148 @@
+{
+  "width": 1000,
+  "height": 700,
+  "nodes": [
+    {
+      "id": "client",
+      "x": 30,
+      "y": 30,
+      "width": 290,
+      "height": 120,
+      "title": "Equipo cliente",
+      "body": "Navegador de escritorio o móvil"
+    },
+    {
+      "id": "cf",
+      "x": 595,
+      "y": 30,
+      "width": 360,
+      "height": 120,
+      "title": "Cloudflare Tunnel",
+      "body": "Acceso HTTPS temporal verificado\nNo constituye una VM de producción"
+    },
+    {
+      "id": "front",
+      "x": 65,
+      "y": 330,
+      "width": 240,
+      "height": 165,
+      "title": "frontend",
+      "body": "Nginx :80\n127.0.0.1:4200 → 80\nRed web"
+    },
+    {
+      "id": "back",
+      "x": 370,
+      "y": 330,
+      "width": 240,
+      "height": 165,
+      "title": "backend",
+      "body": "Spring Boot :8080\nSin puerto publicado\nRed web + database"
+    },
+    {
+      "id": "mysql",
+      "x": 675,
+      "y": 330,
+      "width": 240,
+      "height": 165,
+      "title": "mysql",
+      "body": "MySQL :3306\nSin puerto publicado\nRed database interna"
+    },
+    {
+      "id": "volume",
+      "x": 675,
+      "y": 545,
+      "width": 240,
+      "height": 70,
+      "title": "mysql_data",
+      "body": ""
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          175,
+          150
+        ],
+        [
+          175,
+          330
+        ]
+      ],
+      "label": "HTTP local"
+    },
+    {
+      "points": [
+        [
+          320,
+          90
+        ],
+        [
+          595,
+          90
+        ]
+      ],
+      "label": "HTTPS"
+    },
+    {
+      "points": [
+        [
+          775,
+          150
+        ],
+        [
+          775,
+          205
+        ],
+        [
+          270,
+          205
+        ],
+        [
+          270,
+          330
+        ]
+      ],
+      "label": "Túnel hacia localhost:4200"
+    },
+    {
+      "points": [
+        [
+          305,
+          405
+        ],
+        [
+          370,
+          405
+        ]
+      ],
+      "label": "HTTP"
+    },
+    {
+      "points": [
+        [
+          610,
+          405
+        ],
+        [
+          675,
+          405
+        ]
+      ],
+      "label": "JDBC"
+    },
+    {
+      "points": [
+        [
+          795,
+          495
+        ],
+        [
+          795,
+          545
+        ]
+      ],
+      "label": ""
+    }
+  ]
+}

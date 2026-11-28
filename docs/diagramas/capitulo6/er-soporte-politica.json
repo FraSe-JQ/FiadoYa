@@ -1,0 +1,57 @@
+{
+  "width": 1000,
+  "height": 390,
+  "nodes": [
+    {
+      "id": "users",
+      "x": 30,
+      "y": 25,
+      "width": 275,
+      "height": 130,
+      "title": "users",
+      "body": "PK id\nUsuario solicitante"
+    },
+    {
+      "id": "tickets",
+      "x": 380,
+      "y": 25,
+      "width": 580,
+      "height": 130,
+      "title": "support_tickets",
+      "body": "PK id; FK user_id → users\nsubject, message, created_at"
+    },
+    {
+      "id": "help",
+      "x": 30,
+      "y": 230,
+      "width": 420,
+      "height": 135,
+      "title": "help_articles",
+      "body": "PK id; title, content\nSin clave foránea declarada"
+    },
+    {
+      "id": "limits",
+      "x": 540,
+      "y": 230,
+      "width": 420,
+      "height": 135,
+      "title": "interest_rate_limits",
+      "body": "PK id; currency, kind, max_tea_percent\nvalid_from, valid_until, source"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          305,
+          90
+        ],
+        [
+          380,
+          90
+        ]
+      ],
+      "label": "1 : N"
+    }
+  ]
+}

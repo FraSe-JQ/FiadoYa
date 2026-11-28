@@ -1,0 +1,173 @@
+{
+  "width": 1000,
+  "height": 615,
+  "nodes": [
+    {
+      "id": "root",
+      "x": 310,
+      "y": 20,
+      "width": 380,
+      "height": 130,
+      "title": "AppComponent",
+      "body": "Estado de sesión, comercio y vista\nPlantilla con control de flujo"
+    },
+    {
+      "id": "AuthComponent",
+      "x": 20,
+      "y": 235,
+      "width": 290,
+      "height": 115,
+      "title": "AuthComponent",
+      "body": "Registro e inicio de sesión"
+    },
+    {
+      "id": "PointOfSaleComponent",
+      "x": 355,
+      "y": 235,
+      "width": 290,
+      "height": 115,
+      "title": "PointOfSaleComponent",
+      "body": "Simulación y confirmación"
+    },
+    {
+      "id": "AccountComponent",
+      "x": 690,
+      "y": 235,
+      "width": 290,
+      "height": 115,
+      "title": "AccountComponent",
+      "body": "Consulta y pago completo"
+    },
+    {
+      "id": "shared",
+      "x": 20,
+      "y": 455,
+      "width": 290,
+      "height": 120,
+      "title": "Editor / Field",
+      "body": "Formularios y ayuda reutilizable"
+    },
+    {
+      "id": "yield",
+      "x": 355,
+      "y": 455,
+      "width": 290,
+      "height": 120,
+      "title": "YieldComponent",
+      "body": "Rendimiento contractual"
+    },
+    {
+      "id": "http",
+      "x": 690,
+      "y": 455,
+      "width": 290,
+      "height": 120,
+      "title": "ApiService",
+      "body": "HttpClient / REST JSON\nCookies + cabecera CSRF"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          500,
+          150
+        ],
+        [
+          500,
+          190
+        ],
+        [
+          165,
+          190
+        ],
+        [
+          165,
+          235
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "points": [
+        [
+          500,
+          150
+        ],
+        [
+          500,
+          190
+        ],
+        [
+          500,
+          190
+        ],
+        [
+          500,
+          235
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "points": [
+        [
+          500,
+          150
+        ],
+        [
+          500,
+          190
+        ],
+        [
+          835,
+          190
+        ],
+        [
+          835,
+          235
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "points": [
+        [
+          835,
+          350
+        ],
+        [
+          835,
+          455
+        ]
+      ],
+      "label": "HTTP"
+    },
+    {
+      "points": [
+        [
+          645,
+          515
+        ],
+        [
+          690,
+          515
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "points": [
+        [
+          355,
+          515
+        ],
+        [
+          310,
+          515
+        ]
+      ],
+      "label": "Reutiliza"
+    }
+  ]
+}

@@ -1,0 +1,350 @@
+{
+  "fecha_local": "2026-11-24",
+  "alcance": "Documentación; no se repitieron pruebas funcionales. Se contrastaron reportes existentes y consultas SQL de lectura.",
+  "secciones_6_1_a_6_3": 21,
+  "paginas": 46,
+  "paginas_revisadas_visualmente": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "figuras_incrustadas": 14,
+  "diagramas_originales_svg": 13,
+  "tablas_logicas": 16,
+  "tablas_word_incluye_continuacion": 17,
+  "ecuaciones_nativas_word": 15,
+  "listados": 19,
+  "rutas_java_matriz_verificadas": 21,
+  "fuentes_funcionales_comparadas_sha256": 63,
+  "fuentes_funcionales_modificadas": [],
+  "apertura": "Documento abierto, repaginado y exportado mediante Microsoft Word nativo.",
+  "docx_sha256": "ac4311e771617f698f114d19677277d79b6405ed7c5fd406e22c96029f7e0009",
+  "entregables": [
+    "Capitulo_6_FiadoYa.docx",
+    "Capitulo_6_FiadoYa.md",
+    "Observaciones_para_actualizar_Hito_1.md",
+    "Evidencias_pendientes.md",
+    "Guia_sustentacion_algoritmos.md"
+  ],
+  "detalle_paginas": [
+    {
+      "pagina": 1,
+      "caracteres": 2685,
+      "fuera_de_margenes": 0,
+      "png_sha256": "d9fd1e4baaba89ab4dddc6f5e21342fdeca5490ef29078e0f8fcf6e5a3f19ab1"
+    },
+    {
+      "pagina": 2,
+      "caracteres": 2031,
+      "fuera_de_margenes": 0,
+      "png_sha256": "552b7d322dcd617d84fe08aa846e3e595357a8ecea7d05598a02214bf9fc7590"
+    },
+    {
+      "pagina": 3,
+      "caracteres": 196,
+      "fuera_de_margenes": 0,
+      "png_sha256": "01d78914fd001d653eec81dc237e374062c8a614da5c3f6c1badb2e613c09fb0"
+    },
+    {
+      "pagina": 4,
+      "caracteres": 1843,
+      "fuera_de_margenes": 0,
+      "png_sha256": "6d4bb8183b1df1cc949d2adfc44c745e7b29681773498feffd5429930901bddd"
+    },
+    {
+      "pagina": 5,
+      "caracteres": 229,
+      "fuera_de_margenes": 0,
+      "png_sha256": "d3990809d4d1da7b3783ddd7d581112c7822bcfe4c314ae492685c91623eb0b5"
+    },
+    {
+      "pagina": 6,
+      "caracteres": 2221,
+      "fuera_de_margenes": 0,
+      "png_sha256": "311ae849cefa3e7d7714cb572ca7d71f9ff88264f1a34e94d4bcf4aad3b24831"
+    },
+    {
+      "pagina": 7,
+      "caracteres": 3153,
+      "fuera_de_margenes": 0,
+      "png_sha256": "93cacf5c5954f2b7f0c8f11cda23aee3079393954365e902fb9134e9960ef80d"
+    },
+    {
+      "pagina": 8,
+      "caracteres": 1580,
+      "fuera_de_margenes": 0,
+      "png_sha256": "7e043833e45f2bf275918b94f298e06e708b3a34c2a7a1d2f101b754ae782f93"
+    },
+    {
+      "pagina": 9,
+      "caracteres": 199,
+      "fuera_de_margenes": 0,
+      "png_sha256": "7c8d3bb61bef0c686d0a45ac70d66bb8037a78325e5a5f701579283b360dd415"
+    },
+    {
+      "pagina": 10,
+      "caracteres": 2791,
+      "fuera_de_margenes": 0,
+      "png_sha256": "5a48e03370278bd2150631fa5bc8a314c1a17526dc5b529dea7bb0d32b8e566a"
+    },
+    {
+      "pagina": 11,
+      "caracteres": 2973,
+      "fuera_de_margenes": 0,
+      "png_sha256": "650657e3d4b9cb4a8a092481963c162a0cf54224471a8fbe662e1e729cb73364"
+    },
+    {
+      "pagina": 12,
+      "caracteres": 242,
+      "fuera_de_margenes": 0,
+      "png_sha256": "70928e4ca8ddb24e733b8b3665406813de13417780c0e0dd0fb0dc52c21b3b0c"
+    },
+    {
+      "pagina": 13,
+      "caracteres": 249,
+      "fuera_de_margenes": 0,
+      "png_sha256": "c8b651e42bf61f9fd89457f22a5edf79a8e5a1c3867c01eae2f81f785d81d80c"
+    },
+    {
+      "pagina": 14,
+      "caracteres": 256,
+      "fuera_de_margenes": 0,
+      "png_sha256": "5d7035cf52c5628c067efe88276cc3777cdd06c6f5b316d135cc66e2c86b2aa2"
+    },
+    {
+      "pagina": 15,
+      "caracteres": 226,
+      "fuera_de_margenes": 0,
+      "png_sha256": "1331f9d897e2fc27c9f641e3fae402c51215bffe5840e0fbffc9dd8305f94fbc"
+    },
+    {
+      "pagina": 16,
+      "caracteres": 205,
+      "fuera_de_margenes": 0,
+      "png_sha256": "ae1a860c9672d3962653b169fd9e211c0187379030960abcca9610d9cd44d7dd"
+    },
+    {
+      "pagina": 17,
+      "caracteres": 2107,
+      "fuera_de_margenes": 0,
+      "png_sha256": "acdea845fa7cd0cbe10db315426013dff183ad4f08e49265ac9bde3a697f43c7"
+    },
+    {
+      "pagina": 18,
+      "caracteres": 2280,
+      "fuera_de_margenes": 0,
+      "png_sha256": "67975fb47d96460a3ddecc0666828fa100228ae3e625f7fa942167e637dfbae4"
+    },
+    {
+      "pagina": 19,
+      "caracteres": 2569,
+      "fuera_de_margenes": 0,
+      "png_sha256": "67d933b656cc31bbae4ed80f3aeb78267de24889001751c912a9a057b6bf7aa8"
+    },
+    {
+      "pagina": 20,
+      "caracteres": 1215,
+      "fuera_de_margenes": 0,
+      "png_sha256": "639acb48fbb0ab9d83babdab5a012a78c4cff067427a23414fdb1b75d0c54e2c"
+    },
+    {
+      "pagina": 21,
+      "caracteres": 2928,
+      "fuera_de_margenes": 0,
+      "png_sha256": "4fd0a9a2300e16027d2bafc4766a0f65976505e47018758d87f52bee07340020"
+    },
+    {
+      "pagina": 22,
+      "caracteres": 3175,
+      "fuera_de_margenes": 0,
+      "png_sha256": "75da033fa5f9d5dcb3acaf19f1a1d43452e1cd6b8babbe51e31a9b65effcb0c7"
+    },
+    {
+      "pagina": 23,
+      "caracteres": 2018,
+      "fuera_de_margenes": 0,
+      "png_sha256": "67f066d32590b61c9cae0b2e63926ed21a1231e95d2916315fca095189dfac18"
+    },
+    {
+      "pagina": 24,
+      "caracteres": 1930,
+      "fuera_de_margenes": 0,
+      "png_sha256": "52d25dbfaeec11c8d8b3a1f783fecf8d3a3915b4da2f096305e80c74de8208a0"
+    },
+    {
+      "pagina": 25,
+      "caracteres": 3310,
+      "fuera_de_margenes": 0,
+      "png_sha256": "012459e6fb61a6f7b9389e0c395ddfd222a03921671f1c756cdfa8ae79b01222"
+    },
+    {
+      "pagina": 26,
+      "caracteres": 985,
+      "fuera_de_margenes": 0,
+      "png_sha256": "6a935766388b518fa58ae913da783fb1ce7e9f7cdd677ed2ccf5421257b58c4c"
+    },
+    {
+      "pagina": 27,
+      "caracteres": 245,
+      "fuera_de_margenes": 0,
+      "png_sha256": "f8d3d2ef8603176691ed12303977e07c82e0e1b00b67ae0d42fd61e5352f6667"
+    },
+    {
+      "pagina": 28,
+      "caracteres": 2131,
+      "fuera_de_margenes": 0,
+      "png_sha256": "5dd5976a976ffa185d6c20724515ad5ee5e216ab8b7f9acbf15531f13e424e03"
+    },
+    {
+      "pagina": 29,
+      "caracteres": 240,
+      "fuera_de_margenes": 0,
+      "png_sha256": "821099f8b04286d533cc81af9dd3da5432d4b958fcee6eafa322d3a97e628bde"
+    },
+    {
+      "pagina": 30,
+      "caracteres": 3025,
+      "fuera_de_margenes": 0,
+      "png_sha256": "274311d8e64ff917f3bacda242781b86bdfb8398eee277720bcf26dffef74af1"
+    },
+    {
+      "pagina": 31,
+      "caracteres": 2081,
+      "fuera_de_margenes": 0,
+      "png_sha256": "812f9f416a8c3d9f10a84816587baf4956978fdd4ac6cca58a53e2ef686af61b"
+    },
+    {
+      "pagina": 32,
+      "caracteres": 2607,
+      "fuera_de_margenes": 0,
+      "png_sha256": "9bc8f9897cb7cca0ccac0832934f6035e34120d4bc949dd5e68834798e042afa"
+    },
+    {
+      "pagina": 33,
+      "caracteres": 2028,
+      "fuera_de_margenes": 0,
+      "png_sha256": "8de04497c5709abb7a2511a8dc65ca49285409e1c66520a941622843b26f6ba1"
+    },
+    {
+      "pagina": 34,
+      "caracteres": 2494,
+      "fuera_de_margenes": 0,
+      "png_sha256": "108a8f767f11f8ffd4aea95ef908472dfb279398712a48ee24fd0a9ab58854a6"
+    },
+    {
+      "pagina": 35,
+      "caracteres": 2313,
+      "fuera_de_margenes": 0,
+      "png_sha256": "45ecda272ef94641ef48fa545e053a67e3a29991042c195557aefa3534b94606"
+    },
+    {
+      "pagina": 36,
+      "caracteres": 2689,
+      "fuera_de_margenes": 0,
+      "png_sha256": "b9c4dabc71998c941daac6a286cc945786ff7ad9db2a3825164a24c4c9e0b9dc"
+    },
+    {
+      "pagina": 37,
+      "caracteres": 3301,
+      "fuera_de_margenes": 0,
+      "png_sha256": "e88407b3a247ba1042d2205e55640f5e933d5c568f00f528684dfe6bed8f5690"
+    },
+    {
+      "pagina": 38,
+      "caracteres": 218,
+      "fuera_de_margenes": 0,
+      "png_sha256": "13ecb706f366be0f81652e748169b0cc9e492a4ba3725792bd6893b89a898dce"
+    },
+    {
+      "pagina": 39,
+      "caracteres": 1894,
+      "fuera_de_margenes": 0,
+      "png_sha256": "617aef5f76376b2db4d71ed043d711bb8943ff92616c10190575db438c542703"
+    },
+    {
+      "pagina": 40,
+      "caracteres": 234,
+      "fuera_de_margenes": 0,
+      "png_sha256": "4f81534bbf386dfb09651c6710a1a4c48efddf28a8d885867d83182c77e7cce7"
+    },
+    {
+      "pagina": 41,
+      "caracteres": 2050,
+      "fuera_de_margenes": 0,
+      "png_sha256": "37dda0d34184ce1d8bef528635d1625448f7b7b97592e1f27547159c378cf4d6"
+    },
+    {
+      "pagina": 42,
+      "caracteres": 680,
+      "fuera_de_margenes": 0,
+      "png_sha256": "72bf078d4e2bebed67011659616f5ecb47c7134cf5b84452e97a357e52a16dee"
+    },
+    {
+      "pagina": 43,
+      "caracteres": 1277,
+      "fuera_de_margenes": 0,
+      "png_sha256": "b2a9a59e38c6f46cabb73499a8c35280e1afab30416ae3f5223c222988f67736"
+    },
+    {
+      "pagina": 44,
+      "caracteres": 1515,
+      "fuera_de_margenes": 0,
+      "png_sha256": "0392de4e2bb328d6e54e40a166f5023e202c08faa0a1c8b71bc47ae7212b179f"
+    },
+    {
+      "pagina": 45,
+      "caracteres": 1358,
+      "fuera_de_margenes": 0,
+      "png_sha256": "90dc5c0262b866d839a07a95c3a679c33676e2fb81219113420c193e8c10edd6"
+    },
+    {
+      "pagina": 46,
+      "caracteres": 1550,
+      "fuera_de_margenes": 0,
+      "png_sha256": "33dcdcc9c6547d4e775531cd1723125d944c5982268b918d636b4182f8db5a65"
+    }
+  ]
+}

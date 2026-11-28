@@ -3,6 +3,7 @@ import { Component, input, inject, effect } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { CommonModule } from "@angular/common";
 import { ApiService } from "../core/api.service";
+import { createOperationKey } from "../core/operation-key";
 import { FieldComponent } from "../shared/field.component";
 @Component({
   selector: "fy-account",
@@ -405,7 +406,7 @@ export class AccountComponent {
           ),
         ]);
         this.today = (await this.api.get("/clock")).dateTime.substring(0, 10);
-        this.operationKey = crypto.randomUUID();
+        this.operationKey = createOperationKey();
       } catch (error: any) {
         this.error = error.error?.message ?? "No se pudo consultar la cuenta.";
       } finally {

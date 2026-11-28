@@ -1,0 +1,113 @@
+{
+  "width": 1000,
+  "height": 570,
+  "nodes": [
+    {
+      "id": "user",
+      "x": 30,
+      "y": 35,
+      "width": 265,
+      "height": 125,
+      "title": "Usuarios",
+      "body": "Plataforma / comercio\nCliente autorizado"
+    },
+    {
+      "id": "browser",
+      "x": 365,
+      "y": 35,
+      "width": 595,
+      "height": 125,
+      "title": "Dispositivo del usuario",
+      "body": "Navegador web: ejecuta Angular y presenta la interfaz"
+    },
+    {
+      "id": "nginx",
+      "x": 30,
+      "y": 270,
+      "width": 265,
+      "height": 180,
+      "title": "Nginx",
+      "body": "Archivos estáticos\nProxy inverso\nPuerto interno 80"
+    },
+    {
+      "id": "api",
+      "x": 365,
+      "y": 270,
+      "width": 275,
+      "height": 180,
+      "title": "API Spring Boot",
+      "body": "REST / seguridad\nOperaciones del crédito\nMotor financiero Java"
+    },
+    {
+      "id": "db",
+      "x": 710,
+      "y": 270,
+      "width": 250,
+      "height": 180,
+      "title": "MySQL 8.4.7",
+      "body": "Historial financiero\nTransacciones InnoDB\nVolumen persistente"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          295,
+          95
+        ],
+        [
+          365,
+          95
+        ]
+      ],
+      "label": "Interactúa"
+    },
+    {
+      "points": [
+        [
+          500,
+          160
+        ],
+        [
+          500,
+          210
+        ],
+        [
+          160,
+          210
+        ],
+        [
+          160,
+          270
+        ]
+      ],
+      "label": "HTTP local / HTTPS mediante túnel temporal"
+    },
+    {
+      "points": [
+        [
+          295,
+          350
+        ],
+        [
+          365,
+          350
+        ]
+      ],
+      "label": "JSON"
+    },
+    {
+      "points": [
+        [
+          640,
+          350
+        ],
+        [
+          710,
+          350
+        ]
+      ],
+      "label": "JDBC"
+    }
+  ]
+}

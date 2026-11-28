@@ -1,0 +1,130 @@
+{
+  "width": 1000,
+  "height": 650,
+  "nodes": [
+    {
+      "id": "users",
+      "x": 25,
+      "y": 25,
+      "width": 280,
+      "height": 165,
+      "title": "users",
+      "body": "PK id\nemail (UK), role\npassword_hash, active"
+    },
+    {
+      "id": "sessions",
+      "x": 360,
+      "y": 25,
+      "width": 280,
+      "height": 165,
+      "title": "auth_sessions",
+      "body": "PK id; FK user_id\ntoken_id (UK)\nexpires_at, revoked"
+    },
+    {
+      "id": "membership",
+      "x": 360,
+      "y": 270,
+      "width": 280,
+      "height": 170,
+      "title": "store_memberships",
+      "body": "PK id\nFK store_id; FK user_id\nUK (store_id, user_id)"
+    },
+    {
+      "id": "stores",
+      "x": 695,
+      "y": 270,
+      "width": 280,
+      "height": 170,
+      "title": "stores",
+      "body": "PK id\nname, business_type\naddress, phone, active"
+    },
+    {
+      "id": "customer",
+      "x": 25,
+      "y": 435,
+      "width": 280,
+      "height": 185,
+      "title": "customers",
+      "body": "PK id; FK store_id\nFK user_id (opcional)\ndocument_type, document_number\nnombres, consentimiento"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          305,
+          100
+        ],
+        [
+          360,
+          100
+        ]
+      ],
+      "label": "1 : N"
+    },
+    {
+      "points": [
+        [
+          305,
+          145
+        ],
+        [
+          330,
+          145
+        ],
+        [
+          330,
+          350
+        ],
+        [
+          360,
+          350
+        ]
+      ],
+      "label": "1 : N"
+    },
+    {
+      "points": [
+        [
+          695,
+          350
+        ],
+        [
+          640,
+          350
+        ]
+      ],
+      "label": "1 : N"
+    },
+    {
+      "points": [
+        [
+          165,
+          190
+        ],
+        [
+          165,
+          435
+        ]
+      ],
+      "label": "0..1 usuario por cliente"
+    },
+    {
+      "points": [
+        [
+          835,
+          440
+        ],
+        [
+          835,
+          530
+        ],
+        [
+          305,
+          530
+        ]
+      ],
+      "label": "1 tienda : N clientes"
+    }
+  ]
+}

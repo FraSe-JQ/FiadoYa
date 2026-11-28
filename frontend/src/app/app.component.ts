@@ -1,6 +1,14 @@
 import { ChangeDetectorRef } from "@angular/core";
 import { YieldComponent } from "./reporting/yield.component";
-import { Component, inject, OnInit } from "@angular/core";
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  OnInit,
+  ViewChild,
+} from "@angular/core";
+import { DismissHelpDirective } from "./shared/dismiss-help.directive";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { ApiService } from "./core/api.service";
@@ -29,6 +37,7 @@ import {
     PointOfSaleComponent,
     AccountComponent,
     YieldComponent,
+    DismissHelpDirective,
   ],
   templateUrl: "./app.component.html",
 })
@@ -60,6 +69,30 @@ export class AppComponent implements OnInit {
   clockValue = "";
   currency = "PEN";
   mobileNav = false;
+  @ViewChild("navigation") private navigation?: ElementRef<HTMLElement>;
+  @ViewChild("navigationToggle")
+  private navigationToggle?: ElementRef<HTMLButtonElement>;
+
+  @HostListener("document:pointerdown", ["$event"])
+  dismissNavigationOutside(event: PointerEvent) {
+    if (!this.mobileNav) return;
+    const path = event.composedPath();
+    if (
+      path.includes(this.navigation?.nativeElement as EventTarget) ||
+      path.includes(this.navigationToggle?.nativeElement as EventTarget)
+    )
+      return;
+    this.mobileNav = false;
+    this.changeDetector.markForCheck();
+  }
+
+  @HostListener("document:keydown.escape")
+  dismissNavigationWithEscape() {
+    if (!this.mobileNav) return;
+    this.mobileNav = false;
+    this.navigationToggle?.nativeElement.focus();
+    this.changeDetector.markForCheck();
+  }
   assignUserId: number | null = null;
   assignStoreId: number | null = null;
   supportSubject = "";

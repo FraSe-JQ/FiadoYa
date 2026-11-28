@@ -1,0 +1,96 @@
+{
+  "width": 1000,
+  "height": 660,
+  "nodes": [
+    {
+      "id": "spa",
+      "x": 60,
+      "y": 100,
+      "width": 390,
+      "height": 160,
+      "title": "Aplicación de página única",
+      "body": "[Contenedor lógico: Angular 21]\nEjecutado en el navegador\nFormularios y presentación"
+    },
+    {
+      "id": "nginx",
+      "x": 550,
+      "y": 100,
+      "width": 390,
+      "height": 160,
+      "title": "Servidor web y proxy",
+      "body": "[Contenedor: Nginx]\nEntrega HTML, CSS y JavaScript\nReenvía solicitudes /api"
+    },
+    {
+      "id": "api",
+      "x": 550,
+      "y": 400,
+      "width": 390,
+      "height": 165,
+      "title": "Aplicación del servidor",
+      "body": "[Contenedor: Java 21 / Spring Boot]\nAutorización, reglas y persistencia\nAPI monolítica modular"
+    },
+    {
+      "id": "db",
+      "x": 60,
+      "y": 400,
+      "width": 390,
+      "height": 165,
+      "title": "Almacén relacional",
+      "body": "[Contenedor: MySQL 8.4.7]\nUsuarios, cuentas, compras y pagos\nHistorial y estados de cuenta"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          550,
+          170
+        ],
+        [
+          450,
+          170
+        ]
+      ],
+      "label": "Estáticos"
+    },
+    {
+      "points": [
+        [
+          450,
+          225
+        ],
+        [
+          550,
+          225
+        ]
+      ],
+      "label": "REST/JSON"
+    },
+    {
+      "points": [
+        [
+          745,
+          260
+        ],
+        [
+          745,
+          400
+        ]
+      ],
+      "label": "HTTP / JSON y cookies"
+    },
+    {
+      "points": [
+        [
+          550,
+          485
+        ],
+        [
+          450,
+          485
+        ]
+      ],
+      "label": "JDBC"
+    }
+  ]
+}

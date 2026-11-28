@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="2100" viewBox="0 0 1000 700">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="30" y="30" width="290" height="120" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="30" y="30" width="290" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="175.0" y="57" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Equipo cliente</text>
+<text x="44" y="97" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Navegador de escritorio o móvil</text>
+<rect x="595" y="30" width="360" height="120" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="595" y="30" width="360" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="775.0" y="57" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Cloudflare Tunnel</text>
+<text x="609" y="97" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Acceso HTTPS temporal verificado</text>
+<text x="609" y="122" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">No constituye una VM de producción</text>
+<rect x="30" y="230" width="925" height="410" fill="white" stroke="#596778" stroke-width="1" stroke-dasharray="7 5"/>
+<text x="495" y="263" text-anchor="middle" font-family="Arial" font-size="21" font-weight="700" fill="#17202B">Equipo Windows con Docker Desktop (entorno ejecutado)</text>
+<rect x="65" y="330" width="240" height="165" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="65" y="330" width="240" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="185.0" y="357" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">frontend</text>
+<text x="79" y="397" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Nginx :80</text>
+<text x="79" y="422" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">127.0.0.1:4200 → 80</text>
+<text x="79" y="447" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Red web</text>
+<rect x="370" y="330" width="240" height="165" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="370" y="330" width="240" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="490.0" y="357" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">backend</text>
+<text x="384" y="397" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Spring Boot :8080</text>
+<text x="384" y="422" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Sin puerto publicado</text>
+<text x="384" y="447" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Red web + database</text>
+<rect x="675" y="330" width="240" height="165" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="675" y="330" width="240" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="795.0" y="357" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">mysql</text>
+<text x="689" y="397" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">MySQL :3306</text>
+<text x="689" y="422" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Sin puerto publicado</text>
+<text x="689" y="447" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Red database interna</text>
+<rect x="675" y="545" width="240" height="70" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="675" y="545" width="240" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="795.0" y="572" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">mysql_data</text>
+<polyline points="175,150 175,330" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="175.0,330.0 171.33333333333334,322.3333333333333 178.33333333333334,322.3333333333333" fill="#35485F"/>
+<rect x="125.16927083333334" y="185" width="89.66145833333333" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="170" y="202" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">HTTP local</text>
+<polyline points="320,90 595,90" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="595.0,90.0 587.3333333333334,93.33333333333333 587.3333333333334,86.33333333333333" fill="#35485F"/>
+<rect x="419.1666666666667" y="55" width="61.666666666666664" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="450" y="72" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">HTTPS</text>
+<polyline points="775,150 775,205 270,205 270,330" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="270.0,330.0 266.3333333333333,322.3333333333333 273.3333333333333,322.3333333333333" fill="#35485F"/>
+<rect x="441.8333333333333" y="175" width="206.33333333333334" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="545" y="192" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">Túnel hacia localhost:4200</text>
+<polyline points="305,405 370,405" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="370.0,405.0 362.3333333333333,408.3333333333333 362.3333333333333,401.3333333333333" fill="#35485F"/>
+<rect x="311.8333333333333" y="373" width="50.333333333333336" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="337" y="390" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">HTTP</text>
+<polyline points="610,405 675,405" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="675.0,405.0 667.3333333333334,408.3333333333333 667.3333333333334,401.3333333333333" fill="#35485F"/>
+<rect x="616.6666666666666" y="373" width="50.666666666666664" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="642" y="390" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">JDBC</text>
+<polyline points="795,495 795,545" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="795.0,545.0 791.3333333333334,537.3333333333334 798.3333333333334,537.3333333333334" fill="#35485F"/>
+</svg>

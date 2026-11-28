@@ -1,0 +1,143 @@
+{
+  "width": 1000,
+  "height": 650,
+  "nodes": [
+    {
+      "id": "accounts",
+      "x": 25,
+      "y": 25,
+      "width": 280,
+      "height": 185,
+      "title": "credit_accounts",
+      "body": "PK id; FK store_id\nFK customer_id (UK)\ncurrency, used\n0..1 cuenta por cliente"
+    },
+    {
+      "id": "terms",
+      "x": 360,
+      "y": 25,
+      "width": 280,
+      "height": 185,
+      "title": "credit_terms",
+      "body": "PK id; FK account_id\ncredit_limit, max_months\ncutoff_day/time, payment_day\ntasas y capitalización"
+    },
+    {
+      "id": "products",
+      "x": 695,
+      "y": 25,
+      "width": 280,
+      "height": 185,
+      "title": "products",
+      "body": "PK id; FK store_id\ncode, currency, mode\ncash_price, credit_price\nimage_url, active"
+    },
+    {
+      "id": "purchases",
+      "x": 25,
+      "y": 350,
+      "width": 280,
+      "height": 220,
+      "title": "purchases",
+      "body": "PK id; FK account_id, store_id\nFK actor_id → users\nfinanced, capitalized\ngrace_interest, period_zero\ncutoff, terms_json"
+    },
+    {
+      "id": "items",
+      "x": 360,
+      "y": 350,
+      "width": 280,
+      "height": 220,
+      "title": "purchase_items",
+      "body": "PK id; FK purchase_id\nFK product_id\nquantity, product_name\ncash_price, credit_price\nunit_price, subtotal"
+    },
+    {
+      "id": "obligations",
+      "x": 695,
+      "y": 350,
+      "width": 280,
+      "height": 220,
+      "title": "payment_obligations",
+      "body": "PK id; FK purchase_id\nFK account_id, store_id\nnumber, due_date, paid\nopening, interest, principal\namount, closing"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          305,
+          105
+        ],
+        [
+          360,
+          105
+        ]
+      ],
+      "label": "1 : N"
+    },
+    {
+      "points": [
+        [
+          165,
+          210
+        ],
+        [
+          165,
+          350
+        ]
+      ],
+      "label": "1 : N"
+    },
+    {
+      "points": [
+        [
+          305,
+          455
+        ],
+        [
+          360,
+          455
+        ]
+      ],
+      "label": "1 : N"
+    },
+    {
+      "points": [
+        [
+          835,
+          210
+        ],
+        [
+          835,
+          270
+        ],
+        [
+          500,
+          270
+        ],
+        [
+          500,
+          350
+        ]
+      ],
+      "label": "1 producto : N ítems"
+    },
+    {
+      "points": [
+        [
+          165,
+          570
+        ],
+        [
+          165,
+          612
+        ],
+        [
+          835,
+          612
+        ],
+        [
+          835,
+          570
+        ]
+      ],
+      "label": "1 compra : N obligaciones"
+    }
+  ]
+}

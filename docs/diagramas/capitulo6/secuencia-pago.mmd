@@ -1,0 +1,19 @@
+sequenceDiagram
+ participant P0 as AccountComponent ApiService
+ participant P1 as PaymentController
+ participant P2 as PaymentService
+ participant P3 as Calculadores
+ participant P4 as Data / MySQL
+ P0->>P1: GET /accounts/{id}/quote
+ P1->>P2: quote(storeId, accountId)
+ P2->>P4: Leer obligaciones exigibles e historia
+ P2->>P3: Mora por obligación vencida
+ P1->>P0: Liquidación: mora + interés + capital
+ P0->>P1: POST /payments + clave y recepción
+ P1->>P2: pay(storeId, input, key)
+ P2->>P4: Autorizar, bloquear y refrescar cuenta
+ P2->>P2: Recalcular deuda y exigir importe exacto
+ P2->>P3: allocate(recibido, mora, interés, capital)
+ P2->>P4: Pago, asignaciones y obligaciones pagadas
+ P2->>P4: Reducir usado; auditoría y COMMIT
+ P1->>P0: ID de pago y capital pendiente

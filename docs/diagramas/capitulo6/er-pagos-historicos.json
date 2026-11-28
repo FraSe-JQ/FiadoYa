@@ -1,0 +1,114 @@
+{
+  "width": 1000,
+  "height": 610,
+  "nodes": [
+    {
+      "id": "accounts",
+      "x": 25,
+      "y": 25,
+      "width": 280,
+      "height": 160,
+      "title": "credit_accounts",
+      "body": "PK id\nFK customer_id, store_id\nused: capital pendiente"
+    },
+    {
+      "id": "payment",
+      "x": 360,
+      "y": 25,
+      "width": 280,
+      "height": 195,
+      "title": "payments",
+      "body": "PK id; FK account_id, store_id\nFK actor_id → users\npaid_at, received, method\npenalty, interest, principal\nremaining_capital"
+    },
+    {
+      "id": "allocation",
+      "x": 695,
+      "y": 25,
+      "width": 280,
+      "height": 195,
+      "title": "payment_allocations",
+      "body": "PK id; FK payment_id\nFK obligation_id (UK)\npenalty, interest, principal\n0..1 pago por obligación"
+    },
+    {
+      "id": "cycles",
+      "x": 25,
+      "y": 355,
+      "width": 280,
+      "height": 180,
+      "title": "billing_cycles",
+      "body": "PK id; FK account_id, store_id\ncutoff, generated_at\nsnapshot_json\nUK (account_id, cutoff)"
+    },
+    {
+      "id": "audit",
+      "x": 360,
+      "y": 355,
+      "width": 280,
+      "height": 180,
+      "title": "audit_logs",
+      "body": "PK id\nFK actor_id → users\nFK store_id → stores\naction, resource, occurred_at"
+    },
+    {
+      "id": "obligations",
+      "x": 695,
+      "y": 355,
+      "width": 280,
+      "height": 180,
+      "title": "payment_obligations",
+      "body": "PK id\nFK purchase_id, account_id\ndue_date, amount\nprincipal, interest, paid"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          305,
+          105
+        ],
+        [
+          360,
+          105
+        ]
+      ],
+      "label": "1 : N"
+    },
+    {
+      "points": [
+        [
+          640,
+          105
+        ],
+        [
+          695,
+          105
+        ]
+      ],
+      "label": "1 : N"
+    },
+    {
+      "points": [
+        [
+          165,
+          185
+        ],
+        [
+          165,
+          355
+        ]
+      ],
+      "label": "1 : N"
+    },
+    {
+      "points": [
+        [
+          835,
+          355
+        ],
+        [
+          835,
+          220
+        ]
+      ],
+      "label": "1 : 0..1"
+    }
+  ]
+}

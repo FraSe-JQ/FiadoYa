@@ -1,0 +1,78 @@
+{
+  "width": 1000,
+  "height": 590,
+  "nodes": [
+    {
+      "id": "Identidad y comercios",
+      "x": 35,
+      "y": 25,
+      "width": 430,
+      "height": 240,
+      "title": "Identidad y comercios",
+      "body": "users\nauth_sessions\nstores\nstore_memberships\ncustomers"
+    },
+    {
+      "id": "Crédito y ventas",
+      "x": 535,
+      "y": 25,
+      "width": 430,
+      "height": 270,
+      "title": "Crédito y ventas",
+      "body": "credit_accounts\ncredit_terms\nproducts\npurchases\npurchase_items\npayment_obligations"
+    },
+    {
+      "id": "Pagos e históricos",
+      "x": 35,
+      "y": 335,
+      "width": 430,
+      "height": 220,
+      "title": "Pagos e históricos",
+      "body": "payments\npayment_allocations\nbilling_cycles\naudit_logs"
+    },
+    {
+      "id": "Soporte y política",
+      "x": 535,
+      "y": 365,
+      "width": 430,
+      "height": 190,
+      "title": "Soporte y política",
+      "body": "support_tickets\nhelp_articles\ninterest_rate_limits"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          465,
+          155
+        ],
+        [
+          535,
+          155
+        ]
+      ],
+      "label": "FK"
+    },
+    {
+      "points": [
+        [
+          750,
+          295
+        ],
+        [
+          750,
+          330
+        ],
+        [
+          250,
+          330
+        ],
+        [
+          250,
+          335
+        ]
+      ],
+      "label": ""
+    }
+  ]
+}

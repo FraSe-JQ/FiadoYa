@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1710" viewBox="0 0 1000 570">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="30" y="35" width="265" height="125" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="30" y="35" width="265" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="162.5" y="62" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Usuarios</text>
+<text x="44" y="102" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Plataforma / comercio</text>
+<text x="44" y="127" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Cliente autorizado</text>
+<rect x="365" y="35" width="595" height="125" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="365" y="35" width="595" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="662.5" y="62" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Dispositivo del usuario</text>
+<text x="379" y="102" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Navegador web: ejecuta Angular y presenta la interfaz</text>
+<rect x="30" y="270" width="265" height="180" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="30" y="270" width="265" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="162.5" y="297" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Nginx</text>
+<text x="44" y="337" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Archivos estáticos</text>
+<text x="44" y="362" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Proxy inverso</text>
+<text x="44" y="387" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Puerto interno 80</text>
+<rect x="365" y="270" width="275" height="180" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="365" y="270" width="275" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="502.5" y="297" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">API Spring Boot</text>
+<text x="379" y="337" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">REST / seguridad</text>
+<text x="379" y="362" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Operaciones del crédito</text>
+<text x="379" y="387" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Motor financiero Java</text>
+<rect x="710" y="270" width="250" height="180" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="710" y="270" width="250" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="835.0" y="297" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">MySQL 8.4.7</text>
+<text x="724" y="337" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Historial financiero</text>
+<text x="724" y="362" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Transacciones InnoDB</text>
+<text x="724" y="387" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Volumen persistente</text>
+<polyline points="295,95 365,95" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="365.0,95.0 357.3333333333333,98.33333333333333 357.3333333333333,91.33333333333333" fill="#35485F"/>
+<rect x="289.5" y="65" width="81.0" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="330" y="82" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">Interactúa</text>
+<polyline points="500,160 500,210 160,210 160,270" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="160.0,270.0 156.33333333333334,262.3333333333333 163.33333333333334,262.3333333333333" fill="#35485F"/>
+<rect x="278.00260416666663" y="180" width="343.9947916666667" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="450" y="197" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">HTTP local / HTTPS mediante túnel temporal</text>
+<polyline points="295,350 365,350" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="365.0,350.0 357.3333333333333,353.3333333333333 357.3333333333333,346.3333333333333" fill="#35485F"/>
+<rect x="304.1666666666667" y="318" width="51.666666666666664" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="330" y="335" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">JSON</text>
+<polyline points="640,350 710,350" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="710.0,350.0 702.3333333333334,353.3333333333333 702.3333333333334,346.3333333333333" fill="#35485F"/>
+<rect x="649.6666666666666" y="318" width="50.666666666666664" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="675" y="335" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">JDBC</text>
+<text x="500" y="520" text-anchor="middle" font-family="Arial" font-size="20" font-weight="400" fill="#17202B">Las respuestas regresan por el mismo recorrido; el navegador no accede a MySQL.</text>
+</svg>

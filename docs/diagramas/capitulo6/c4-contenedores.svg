@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1980" viewBox="0 0 1000 660">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="20" y="20" width="960" height="600" fill="white" stroke="#596778" stroke-width="1" stroke-dasharray="7 5"/>
+<text x="500" y="49" text-anchor="middle" font-family="Arial" font-size="21" font-weight="700" fill="#17202B">Límite del sistema FiadoYa</text>
+<rect x="60" y="100" width="390" height="160" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="60" y="100" width="390" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="255.0" y="127" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Aplicación de página única</text>
+<text x="74" y="167" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">[Contenedor lógico: Angular 21]</text>
+<text x="74" y="192" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Ejecutado en el navegador</text>
+<text x="74" y="217" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Formularios y presentación</text>
+<rect x="550" y="100" width="390" height="160" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="550" y="100" width="390" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="745.0" y="127" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Servidor web y proxy</text>
+<text x="564" y="167" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">[Contenedor: Nginx]</text>
+<text x="564" y="192" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Entrega HTML, CSS y JavaScript</text>
+<text x="564" y="217" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Reenvía solicitudes /api</text>
+<rect x="550" y="400" width="390" height="165" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="550" y="400" width="390" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="745.0" y="427" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Aplicación del servidor</text>
+<text x="564" y="467" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">[Contenedor: Java 21 / Spring Boot]</text>
+<text x="564" y="492" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Autorización, reglas y persistencia</text>
+<text x="564" y="517" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">API monolítica modular</text>
+<rect x="60" y="400" width="390" height="165" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="60" y="400" width="390" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="255.0" y="427" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Almacén relacional</text>
+<text x="74" y="467" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">[Contenedor: MySQL 8.4.7]</text>
+<text x="74" y="492" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Usuarios, cuentas, compras y pagos</text>
+<text x="74" y="517" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Historial y estados de cuenta</text>
+<polyline points="550,170 450,170" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="450.0,170.0 457.3333333333333,166.33333333333334 457.3333333333333,173.33333333333334" fill="#35485F"/>
+<rect x="462.5" y="140" width="75.0" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="500" y="157" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">Estáticos</text>
+<polyline points="450,225 550,225" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="550.0,225.0 542.3333333333334,228.33333333333334 542.3333333333334,221.33333333333334" fill="#35485F"/>
+<rect x="449.1666666666667" y="195" width="101.66666666666667" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="500" y="212" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">REST/JSON</text>
+<polyline points="745,260 745,400" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="745.0,400.0 741.3333333333334,392.3333333333333 748.3333333333334,392.3333333333333" fill="#35485F"/>
+<rect x="652.1692708333334" y="315" width="185.66145833333334" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="745" y="332" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">HTTP / JSON y cookies</text>
+<polyline points="550,485 450,485" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="450.0,485.0 457.3333333333333,481.3333333333333 457.3333333333333,488.3333333333333" fill="#35485F"/>
+<rect x="474.6666666666667" y="450" width="50.666666666666664" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="500" y="467" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">JDBC</text>
+</svg>

@@ -1,0 +1,18 @@
+sequenceDiagram
+ participant P0 as PointOfSale ApiService
+ participant P1 as SalesController
+ participant P2 as SalesService
+ participant P3 as Motor financiero
+ participant P4 as Data / MySQL
+ P0->>P1: POST /stores/{storeId}/sales + clave
+ P1->>P2: purchase(storeId, sale, key)
+ P2->>P4: Autorizar, bloquear y refrescar cuenta
+ P2->>P4: Comprobar clave y condiciones vigentes
+ P2->>P2: Validar productos, moneda y modalidad
+ P2->>P3: calculate(P, fecha, terms, mode, n)
+ P3->>P2: Gracia, capital y cronograma
+ P2->>P2: Comprobar límite de crédito y tasas
+ P2->>P4: Guardar compra y condiciones históricas
+ P2->>P4: Guardar ítems y obligaciones
+ P2->>P4: Actualizar usado y auditoría; COMMIT
+ P1->>P0: Compra registrada con ID

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1170" viewBox="0 0 1000 390">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="30" y="25" width="275" height="130" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="30" y="25" width="275" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="167.5" y="52" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">users</text>
+<text x="44" y="92" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">PK id</text>
+<text x="44" y="117" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Usuario solicitante</text>
+<rect x="380" y="25" width="580" height="130" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="380" y="25" width="580" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="670.0" y="52" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">support_tickets</text>
+<text x="394" y="92" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">PK id; FK user_id → users</text>
+<text x="394" y="117" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">subject, message, created_at</text>
+<rect x="30" y="230" width="420" height="135" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="30" y="230" width="420" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="240.0" y="257" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">help_articles</text>
+<text x="44" y="297" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">PK id; title, content</text>
+<text x="44" y="322" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">Sin clave foránea declarada</text>
+<rect x="540" y="230" width="420" height="135" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="540" y="230" width="420" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="750.0" y="257" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">interest_rate_limits</text>
+<text x="554" y="296" text-anchor="start" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">PK id; currency, kind, max_tea_percent</text>
+<text x="554" y="320" text-anchor="start" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">valid_from, valid_until, source</text>
+<polyline points="305,90 380,90" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="380.0,90.0 372.3333333333333,93.33333333333333 372.3333333333333,86.33333333333333" fill="#35485F"/>
+<rect x="321.1666666666667" y="55" width="41.666666666666664" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="342" y="72" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">1 : N</text>
+</svg>

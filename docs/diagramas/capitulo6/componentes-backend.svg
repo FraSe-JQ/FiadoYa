@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="2160" viewBox="0 0 1000 720">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="25" y="25" width="950" height="115" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="25" y="25" width="950" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="500.0" y="52" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Exposición HTTP</text>
+<text x="39" y="90" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">Auth / Store / Customer / Product / Sales / Account / Payment / Dashboard / Report / Support</text>
+<rect x="25" y="240" width="285" height="145" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="25" y="240" width="285" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="167.5" y="267" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">IAM y acceso</text>
+<text x="39" y="305" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">SecurityConfig, AuthController</text>
+<text x="39" y="328" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">Access, Bootstrap</text>
+<text x="39" y="351" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">JWT, sesiones, membresías</text>
+<rect x="360" y="240" width="285" height="145" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="360" y="240" width="285" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="502.5" y="267" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Aplicación</text>
+<text x="374" y="305" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">SalesService, PaymentService</text>
+<text x="374" y="328" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">CreditService, CycleService</text>
+<text x="374" y="351" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">OperationalClock</text>
+<rect x="695" y="240" width="280" height="145" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="695" y="240" width="280" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="835.0" y="267" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Dominio financiero</text>
+<text x="709" y="305" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">FinancialCalculationService</text>
+<text x="709" y="328" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">Calculadores puros</text>
+<text x="709" y="351" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">BigDecimal / big-math</text>
+<polyline points="500,140 500,190 165,190 165,240" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="165.0,240.0 161.33333333333334,232.33333333333334 168.33333333333334,232.33333333333334" fill="#35485F"/>
+<polyline points="500,140 500,190 500,190 500,240" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="500.0,240.0 496.3333333333333,232.33333333333334 503.3333333333333,232.33333333333334" fill="#35485F"/>
+<polyline points="645,312 695,312" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="695.0,312.0 687.3333333333334,315.3333333333333 687.3333333333334,308.3333333333333" fill="#35485F"/>
+<rect x="25" y="495" width="620" height="130" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="25" y="495" width="620" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="335.0" y="522" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">Persistencia compartida</text>
+<text x="39" y="561" text-anchor="start" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">Data: EntityManager / JPQL / bloqueo pesimista</text>
+<text x="39" y="585" text-anchor="start" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">Model: 18 entidades JPA estáticas anidadas</text>
+<rect x="695" y="495" width="280" height="130" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="695" y="495" width="280" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="835.0" y="522" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">MySQL</text>
+<text x="709" y="560" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">Flyway V1 y V2</text>
+<text x="709" y="583" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">InnoDB / READ_COMMITTED</text>
+<polyline points="500,385 500,495" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="500.0,495.0 496.3333333333333,487.3333333333333 503.3333333333333,487.3333333333333" fill="#35485F"/>
+<polyline points="165,385 165,495" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="165.0,495.0 161.33333333333334,487.3333333333333 168.33333333333334,487.3333333333333" fill="#35485F"/>
+<polyline points="645,555 695,555" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="695.0,555.0 687.3333333333334,558.3333333333334 687.3333333333334,551.3333333333334" fill="#35485F"/>
+<rect x="644.6666666666666" y="520" width="50.666666666666664" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="670" y="537" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">JDBC</text>
+<text x="500" y="683" text-anchor="middle" font-family="Arial" font-size="20" font-weight="400" fill="#17202B">Los calculadores no dependen de Spring MVC ni de la persistencia.</text>
+</svg>

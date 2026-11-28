@@ -1,0 +1,5 @@
+Docker Engine 29.5.2 | Docker Desktop | linux/x86_64
+NAME                 IMAGE              COMMAND                  SERVICE    CREATED       STATUS                 PORTS
+fiadoya-backend-1    fiadoya-backend    "java -jar app.jar"      backend    4 hours ago   Up 4 hours (healthy)   8080/tcp
+fiadoya-frontend-1   fiadoya-frontend   "/docker-entrypoint.…"   frontend   4 hours ago   Up 4 hours (healthy)   127.0.0.1:4200->80/tcp
+fiadoya-mysql-1      mysql:8.4.7        "docker-entrypoint.s…"   mysql      4 hours ago   Up 4 hours (healthy)   3306/tcp, 33060/tcp

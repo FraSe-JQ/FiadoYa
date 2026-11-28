@@ -1,0 +1,156 @@
+{
+  "width": 1000,
+  "height": 720,
+  "nodes": [
+    {
+      "id": "api",
+      "x": 25,
+      "y": 25,
+      "width": 950,
+      "height": 115,
+      "title": "Exposición HTTP",
+      "body": "Auth / Store / Customer / Product / Sales / Account / Payment / Dashboard / Report / Support"
+    },
+    {
+      "id": "access",
+      "x": 25,
+      "y": 240,
+      "width": 285,
+      "height": 145,
+      "title": "IAM y acceso",
+      "body": "SecurityConfig, AuthController\nAccess, Bootstrap\nJWT, sesiones, membresías"
+    },
+    {
+      "id": "application",
+      "x": 360,
+      "y": 240,
+      "width": 285,
+      "height": 145,
+      "title": "Aplicación",
+      "body": "SalesService, PaymentService\nCreditService, CycleService\nOperationalClock"
+    },
+    {
+      "id": "finance",
+      "x": 695,
+      "y": 240,
+      "width": 280,
+      "height": 145,
+      "title": "Dominio financiero",
+      "body": "FinancialCalculationService\nCalculadores puros\nBigDecimal / big-math"
+    },
+    {
+      "id": "repository",
+      "x": 25,
+      "y": 495,
+      "width": 620,
+      "height": 130,
+      "title": "Persistencia compartida",
+      "body": "Data: EntityManager / JPQL / bloqueo pesimista\nModel: 18 entidades JPA estáticas anidadas"
+    },
+    {
+      "id": "db",
+      "x": 695,
+      "y": 495,
+      "width": 280,
+      "height": 130,
+      "title": "MySQL",
+      "body": "Flyway V1 y V2\nInnoDB / READ_COMMITTED"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          500,
+          140
+        ],
+        [
+          500,
+          190
+        ],
+        [
+          165,
+          190
+        ],
+        [
+          165,
+          240
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "points": [
+        [
+          500,
+          140
+        ],
+        [
+          500,
+          190
+        ],
+        [
+          500,
+          190
+        ],
+        [
+          500,
+          240
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "points": [
+        [
+          645,
+          312
+        ],
+        [
+          695,
+          312
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "points": [
+        [
+          500,
+          385
+        ],
+        [
+          500,
+          495
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "points": [
+        [
+          165,
+          385
+        ],
+        [
+          165,
+          495
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "points": [
+        [
+          645,
+          555
+        ],
+        [
+          695,
+          555
+        ]
+      ],
+      "label": "JDBC"
+    }
+  ]
+}

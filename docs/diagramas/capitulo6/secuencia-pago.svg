@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3300" height="2232" viewBox="0 0 1100 744">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="5.0" y="10" width="160" height="75" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="85.0" y="37" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#17202B">AccountComponent</text>
+<text x="85.0" y="58" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#17202B">ApiService</text>
+<line x1="85.0" y1="85" x2="85.0" y2="719" stroke="#B1BBC8" stroke-dasharray="5 5"/>
+<rect x="237.5" y="10" width="160" height="75" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="317.5" y="38" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#17202B">PaymentController</text>
+<line x1="317.5" y1="85" x2="317.5" y2="719" stroke="#B1BBC8" stroke-dasharray="5 5"/>
+<rect x="470.0" y="10" width="160" height="75" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="550.0" y="40" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#17202B">PaymentService</text>
+<line x1="550.0" y1="85" x2="550.0" y2="719" stroke="#B1BBC8" stroke-dasharray="5 5"/>
+<rect x="702.5" y="10" width="160" height="75" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="782.5" y="40" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#17202B">Calculadores</text>
+<line x1="782.5" y1="85" x2="782.5" y2="719" stroke="#B1BBC8" stroke-dasharray="5 5"/>
+<rect x="935.0" y="10" width="160" height="75" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="1015.0" y="40" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#17202B">Data / MySQL</text>
+<line x1="1015.0" y1="85" x2="1015.0" y2="719" stroke="#B1BBC8" stroke-dasharray="5 5"/>
+<polyline points="85.0,110 317.5,110" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="317.3333333333333,110.0 309.6666666666667,113.33333333333333 309.6666666666667,106.33333333333333" fill="#35485F"/>
+<text x="201.25" y="98" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">GET /accounts/{id}/quote</text>
+<polyline points="317.5,158 550.0,158" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="550.0,158.0 542.3333333333334,161.33333333333334 542.3333333333334,154.33333333333334" fill="#35485F"/>
+<text x="433.75" y="146" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">quote(storeId, accountId)</text>
+<polyline points="550.0,206 1015.0,206" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="1015.0,206.0 1007.3333333333334,209.33333333333334 1007.3333333333334,202.33333333333334" fill="#35485F"/>
+<text x="782.5" y="194" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">Leer obligaciones exigibles e historia</text>
+<polyline points="550.0,254 782.5,254" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="782.3333333333334,254.0 774.6666666666666,257.3333333333333 774.6666666666666,250.33333333333334" fill="#35485F"/>
+<text x="666.25" y="242" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">Mora por obligación vencida</text>
+<polyline points="317.5,302 85.0,302" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="85.0,302.0 92.33333333333333,298.3333333333333 92.33333333333333,305.3333333333333" fill="#35485F"/>
+<text x="201.25" y="290" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">Liquidación: mora + interés + capital</text>
+<polyline points="85.0,350 317.5,350" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="317.3333333333333,350.0 309.6666666666667,353.3333333333333 309.6666666666667,346.3333333333333" fill="#35485F"/>
+<text x="201.25" y="338" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">POST /payments + clave y recepción</text>
+<polyline points="317.5,398 550.0,398" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="550.0,398.0 542.3333333333334,401.3333333333333 542.3333333333334,394.3333333333333" fill="#35485F"/>
+<text x="433.75" y="386" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">pay(storeId, input, key)</text>
+<polyline points="550.0,446 1015.0,446" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="1015.0,446.0 1007.3333333333334,449.3333333333333 1007.3333333333334,442.3333333333333" fill="#35485F"/>
+<text x="782.5" y="434" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">Autorizar, bloquear y refrescar cuenta</text>
+<polyline points="550.0,494 615.0,494 615.0,512 550.0,512" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="550.0,512.0 557.3333333333334,508.3333333333333 557.3333333333334,515.3333333333334" fill="#35485F"/>
+<text x="540.0" y="484" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">Recalcular deuda y exigir importe exacto</text>
+<polyline points="550.0,542 782.5,542" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="782.3333333333334,542.0 774.6666666666666,545.3333333333334 774.6666666666666,538.3333333333334" fill="#35485F"/>
+<text x="666.25" y="530" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">allocate(recibido, mora, interés, capital)</text>
+<polyline points="550.0,590 1015.0,590" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="1015.0,590.0 1007.3333333333334,593.3333333333334 1007.3333333333334,586.3333333333334" fill="#35485F"/>
+<text x="782.5" y="578" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">Pago, asignaciones y obligaciones pagadas</text>
+<polyline points="550.0,638 1015.0,638" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="1015.0,638.0 1007.3333333333334,641.3333333333334 1007.3333333333334,634.3333333333334" fill="#35485F"/>
+<text x="782.5" y="626" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">Reducir usado; auditoría y COMMIT</text>
+<polyline points="317.5,686 85.0,686" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="85.0,686.0 92.33333333333333,682.3333333333334 92.33333333333333,689.3333333333334" fill="#35485F"/>
+<text x="201.25" y="674" text-anchor="middle" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">ID de pago y capital pendiente</text>
+</svg>

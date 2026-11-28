@@ -1,0 +1,1451 @@
+{
+  "case": {
+    "id": "8",
+    "store_id": "7",
+    "account_id": "9",
+    "purchased_at": "2026-10-06 10:38:00.000000",
+    "financed": "164.0000000000",
+    "capitalized": "166.0700000000",
+    "grace_interest": "2.0700000000",
+    "cutoff": "2026-10-15 23:59:00.000000",
+    "period_zero": "2026-10-25",
+    "terms_json": "{\"currency\":\"PEN\",\"creditLimit\":1000.0000000000,\"maxMonths\":3,\"cutoffDay\":15,\"cutoffTime\":\"23:59:00\",\"paymentDay\":25,\"compensatory\":{\"percent\":24.0000000000,\"type\":\"NOMINAL\",\"periodDays\":360,\"capitalizationDays\":30},\"penalty\":{\"percent\":35.0000000000,\"type\":\"EFFECTIVE\",\"periodDays\":360,\"capitalizationDays\":30}}",
+    "payment_id": "5"
+  },
+  "queries": {
+    "purchase": "SELECT id,store_id,account_id,purchased_at,financed,capitalized,grace_interest,cutoff,period_zero FROM purchases WHERE id=8;",
+    "items": "SELECT purchase_id,product_id,product_name,quantity,cash_price,credit_price,unit_price,subtotal FROM purchase_items WHERE purchase_id=8 ORDER BY id;",
+    "schedule": "SELECT id,number,due_date,opening,interest,principal,amount,closing,CAST(paid AS UNSIGNED) AS paid FROM payment_obligations WHERE purchase_id=8 ORDER BY number;",
+    "payment": "SELECT id,account_id,paid_at,received,penalty,interest,principal,remaining_capital,method FROM payments WHERE id=5;",
+    "allocations": "SELECT payment_id,obligation_id,penalty,interest,principal FROM payment_allocations WHERE payment_id=5;",
+    "account": "SELECT id,store_id,customer_id,currency,used FROM credit_accounts WHERE id=9;",
+    "contracted": "SELECT id,JSON_UNQUOTE(JSON_EXTRACT(terms_json,'$.compensatory.type')) AS rate_type, JSON_EXTRACT(terms_json,'$.compensatory.percent') AS rate_percent,JSON_EXTRACT(terms_json,'$.compensatory.periodDays') AS period_days,JSON_EXTRACT(terms_json,'$.compensatory.capitalizationDays') AS capitalization_days,JSON_EXTRACT(terms_json,'$.penalty.percent') AS penalty_percent FROM purchases WHERE id=8;",
+    "users": "SELECT id,role,CAST(active AS UNSIGNED) AS active,IF(password_hash LIKE '$2%','BCrypt','Otro formato') AS password_storage FROM users ORDER BY id LIMIT 4;",
+    "engine": "SELECT VERSION() AS mysql_version,@@default_storage_engine AS default_engine;",
+    "migrations": "SELECT version,description,success FROM flyway_schema_history ORDER BY installed_rank;",
+    "foreign_keys": "SELECT TABLE_NAME,COLUMN_NAME,REFERENCED_TABLE_NAME FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL ORDER BY TABLE_NAME,COLUMN_NAME;",
+    "columns": "SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_KEY FROM information_schema.columns WHERE table_schema=DATABASE() ORDER BY TABLE_NAME,ORDINAL_POSITION;"
+  },
+  "results": {
+    "purchase": [
+      {
+        "id": "8",
+        "store_id": "7",
+        "account_id": "9",
+        "purchased_at": "2026-10-06 10:38:00.000000",
+        "financed": "164.0000000000",
+        "capitalized": "166.0700000000",
+        "grace_interest": "2.0700000000",
+        "cutoff": "2026-10-15 23:59:00.000000",
+        "period_zero": "2026-10-25"
+      }
+    ],
+    "items": [
+      {
+        "purchase_id": "8",
+        "product_id": "14",
+        "product_name": "Arroz extra",
+        "quantity": "2.0000000000",
+        "cash_price": "52.0000000000",
+        "credit_price": "55.0000000000",
+        "unit_price": "52.0000000000",
+        "subtotal": "104.0000000000"
+      },
+      {
+        "purchase_id": "8",
+        "product_id": "15",
+        "product_name": "Balón de gas",
+        "quantity": "1.0000000000",
+        "cash_price": "60.0000000000",
+        "credit_price": "63.0000000000",
+        "unit_price": "60.0000000000",
+        "subtotal": "60.0000000000"
+      }
+    ],
+    "schedule": [
+      {
+        "id": "17",
+        "number": "1",
+        "due_date": "2026-11-25",
+        "opening": "166.0700000000",
+        "interest": "3.3200000000",
+        "principal": "54.2700000000",
+        "amount": "57.5900000000",
+        "closing": "111.8000000000",
+        "paid": "1"
+      },
+      {
+        "id": "18",
+        "number": "2",
+        "due_date": "2026-12-25",
+        "opening": "111.8000000000",
+        "interest": "2.2400000000",
+        "principal": "55.3500000000",
+        "amount": "57.5900000000",
+        "closing": "56.4500000000",
+        "paid": "0"
+      },
+      {
+        "id": "19",
+        "number": "3",
+        "due_date": "2027-01-25",
+        "opening": "56.4500000000",
+        "interest": "1.1300000000",
+        "principal": "56.4500000000",
+        "amount": "57.5800000000",
+        "closing": "0.0000000000",
+        "paid": "0"
+      }
+    ],
+    "payment": [
+      {
+        "id": "5",
+        "account_id": "9",
+        "paid_at": "2026-12-06",
+        "received": "58.1200000000",
+        "penalty": "0.5300000000",
+        "interest": "3.3200000000",
+        "principal": "54.2700000000",
+        "remaining_capital": "111.8000000000",
+        "method": "CASH"
+      }
+    ],
+    "allocations": [
+      {
+        "payment_id": "5",
+        "obligation_id": "17",
+        "penalty": "0.5300000000",
+        "interest": "3.3200000000",
+        "principal": "54.2700000000"
+      }
+    ],
+    "account": [
+      {
+        "id": "9",
+        "store_id": "7",
+        "customer_id": "9",
+        "currency": "PEN",
+        "used": "111.8000000000"
+      }
+    ],
+    "contracted": [
+      {
+        "id": "8",
+        "rate_type": "NOMINAL",
+        "rate_percent": "24.0",
+        "period_days": "360",
+        "capitalization_days": "30",
+        "penalty_percent": "35.0"
+      }
+    ],
+    "users": [
+      {
+        "id": "1",
+        "role": "PLATFORM_ADMIN",
+        "active": "1",
+        "password_storage": "BCrypt"
+      },
+      {
+        "id": "2",
+        "role": "STORE_ADMIN",
+        "active": "1",
+        "password_storage": "BCrypt"
+      },
+      {
+        "id": "3",
+        "role": "STORE_ADMIN",
+        "active": "1",
+        "password_storage": "BCrypt"
+      },
+      {
+        "id": "4",
+        "role": "CUSTOMER",
+        "active": "1",
+        "password_storage": "BCrypt"
+      }
+    ],
+    "engine": [
+      {
+        "mysql_version": "8.4.7",
+        "default_engine": "InnoDB"
+      }
+    ],
+    "migrations": [
+      {
+        "version": "1",
+        "description": "initial",
+        "success": "1"
+      },
+      {
+        "version": "2",
+        "description": "additional integrity",
+        "success": "1"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "TABLE_NAME": "audit_logs",
+        "COLUMN_NAME": "actor_id",
+        "REFERENCED_TABLE_NAME": "users"
+      },
+      {
+        "TABLE_NAME": "audit_logs",
+        "COLUMN_NAME": "store_id",
+        "REFERENCED_TABLE_NAME": "stores"
+      },
+      {
+        "TABLE_NAME": "auth_sessions",
+        "COLUMN_NAME": "user_id",
+        "REFERENCED_TABLE_NAME": "users"
+      },
+      {
+        "TABLE_NAME": "billing_cycles",
+        "COLUMN_NAME": "account_id",
+        "REFERENCED_TABLE_NAME": "credit_accounts"
+      },
+      {
+        "TABLE_NAME": "billing_cycles",
+        "COLUMN_NAME": "store_id",
+        "REFERENCED_TABLE_NAME": "stores"
+      },
+      {
+        "TABLE_NAME": "credit_accounts",
+        "COLUMN_NAME": "customer_id",
+        "REFERENCED_TABLE_NAME": "customers"
+      },
+      {
+        "TABLE_NAME": "credit_accounts",
+        "COLUMN_NAME": "store_id",
+        "REFERENCED_TABLE_NAME": "stores"
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "account_id",
+        "REFERENCED_TABLE_NAME": "credit_accounts"
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "store_id",
+        "REFERENCED_TABLE_NAME": "stores"
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "user_id",
+        "REFERENCED_TABLE_NAME": "users"
+      },
+      {
+        "TABLE_NAME": "payment_allocations",
+        "COLUMN_NAME": "obligation_id",
+        "REFERENCED_TABLE_NAME": "payment_obligations"
+      },
+      {
+        "TABLE_NAME": "payment_allocations",
+        "COLUMN_NAME": "payment_id",
+        "REFERENCED_TABLE_NAME": "payments"
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "account_id",
+        "REFERENCED_TABLE_NAME": "credit_accounts"
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "purchase_id",
+        "REFERENCED_TABLE_NAME": "purchases"
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "store_id",
+        "REFERENCED_TABLE_NAME": "stores"
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "account_id",
+        "REFERENCED_TABLE_NAME": "credit_accounts"
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "actor_id",
+        "REFERENCED_TABLE_NAME": "users"
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "store_id",
+        "REFERENCED_TABLE_NAME": "stores"
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "store_id",
+        "REFERENCED_TABLE_NAME": "stores"
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "product_id",
+        "REFERENCED_TABLE_NAME": "products"
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "purchase_id",
+        "REFERENCED_TABLE_NAME": "purchases"
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "account_id",
+        "REFERENCED_TABLE_NAME": "credit_accounts"
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "actor_id",
+        "REFERENCED_TABLE_NAME": "users"
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "store_id",
+        "REFERENCED_TABLE_NAME": "stores"
+      },
+      {
+        "TABLE_NAME": "store_memberships",
+        "COLUMN_NAME": "store_id",
+        "REFERENCED_TABLE_NAME": "stores"
+      },
+      {
+        "TABLE_NAME": "store_memberships",
+        "COLUMN_NAME": "user_id",
+        "REFERENCED_TABLE_NAME": "users"
+      },
+      {
+        "TABLE_NAME": "support_tickets",
+        "COLUMN_NAME": "user_id",
+        "REFERENCED_TABLE_NAME": "users"
+      }
+    ],
+    "columns": [
+      {
+        "TABLE_NAME": "audit_logs",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "audit_logs",
+        "COLUMN_NAME": "actor_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "audit_logs",
+        "COLUMN_NAME": "store_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "audit_logs",
+        "COLUMN_NAME": "action",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "audit_logs",
+        "COLUMN_NAME": "resource",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "audit_logs",
+        "COLUMN_NAME": "occurred_at",
+        "COLUMN_TYPE": "datetime(6)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "auth_sessions",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "auth_sessions",
+        "COLUMN_NAME": "user_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "auth_sessions",
+        "COLUMN_NAME": "token_id",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "UNI"
+      },
+      {
+        "TABLE_NAME": "auth_sessions",
+        "COLUMN_NAME": "expires_at",
+        "COLUMN_TYPE": "datetime(6)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "auth_sessions",
+        "COLUMN_NAME": "revoked",
+        "COLUMN_TYPE": "bit(1)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "billing_cycles",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "billing_cycles",
+        "COLUMN_NAME": "store_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "billing_cycles",
+        "COLUMN_NAME": "account_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "billing_cycles",
+        "COLUMN_NAME": "cutoff",
+        "COLUMN_TYPE": "datetime(6)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "billing_cycles",
+        "COLUMN_NAME": "generated_at",
+        "COLUMN_TYPE": "datetime(6)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "billing_cycles",
+        "COLUMN_NAME": "snapshot_json",
+        "COLUMN_TYPE": "longtext",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_accounts",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "credit_accounts",
+        "COLUMN_NAME": "store_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "credit_accounts",
+        "COLUMN_NAME": "customer_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "UNI"
+      },
+      {
+        "TABLE_NAME": "credit_accounts",
+        "COLUMN_NAME": "currency",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_accounts",
+        "COLUMN_NAME": "used",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "account_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "currency",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "credit_limit",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "max_months",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "cutoff_day",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "cutoff_time",
+        "COLUMN_TYPE": "time(6)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "payment_day",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "compensatory_percent",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "compensatory_type",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "compensatory_period",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "compensatory_capitalization",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "penalty_percent",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "penalty_type",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "penalty_period",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "penalty_capitalization",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "credit_terms",
+        "COLUMN_NAME": "created_at",
+        "COLUMN_TYPE": "datetime(6)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "store_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "user_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "document_type",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "document_number",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "first_name",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "last_name",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "email",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "phone",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "address",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "consent",
+        "COLUMN_TYPE": "bit(1)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "customers",
+        "COLUMN_NAME": "active",
+        "COLUMN_TYPE": "bit(1)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "flyway_schema_history",
+        "COLUMN_NAME": "installed_rank",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "flyway_schema_history",
+        "COLUMN_NAME": "version",
+        "COLUMN_TYPE": "varchar(50)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "flyway_schema_history",
+        "COLUMN_NAME": "description",
+        "COLUMN_TYPE": "varchar(200)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "flyway_schema_history",
+        "COLUMN_NAME": "type",
+        "COLUMN_TYPE": "varchar(20)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "flyway_schema_history",
+        "COLUMN_NAME": "script",
+        "COLUMN_TYPE": "varchar(1000)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "flyway_schema_history",
+        "COLUMN_NAME": "checksum",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "flyway_schema_history",
+        "COLUMN_NAME": "installed_by",
+        "COLUMN_TYPE": "varchar(100)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "flyway_schema_history",
+        "COLUMN_NAME": "installed_on",
+        "COLUMN_TYPE": "timestamp",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "flyway_schema_history",
+        "COLUMN_NAME": "execution_time",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "flyway_schema_history",
+        "COLUMN_NAME": "success",
+        "COLUMN_TYPE": "tinyint(1)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "help_articles",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "help_articles",
+        "COLUMN_NAME": "title",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "help_articles",
+        "COLUMN_NAME": "content",
+        "COLUMN_TYPE": "longtext",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "interest_rate_limits",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "interest_rate_limits",
+        "COLUMN_NAME": "currency",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "interest_rate_limits",
+        "COLUMN_NAME": "kind",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "interest_rate_limits",
+        "COLUMN_NAME": "max_tea_percent",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "interest_rate_limits",
+        "COLUMN_NAME": "valid_from",
+        "COLUMN_TYPE": "date",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "interest_rate_limits",
+        "COLUMN_NAME": "valid_until",
+        "COLUMN_TYPE": "date",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "interest_rate_limits",
+        "COLUMN_NAME": "source",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_allocations",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "payment_allocations",
+        "COLUMN_NAME": "payment_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "payment_allocations",
+        "COLUMN_NAME": "obligation_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "UNI"
+      },
+      {
+        "TABLE_NAME": "payment_allocations",
+        "COLUMN_NAME": "penalty",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_allocations",
+        "COLUMN_NAME": "interest",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_allocations",
+        "COLUMN_NAME": "principal",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "store_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "account_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "purchase_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "number",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "due_date",
+        "COLUMN_TYPE": "date",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "opening",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "interest",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "principal",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "amount",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "closing",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payment_obligations",
+        "COLUMN_NAME": "paid",
+        "COLUMN_TYPE": "bit(1)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "store_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "account_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "actor_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "request_key",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "request_hash",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "paid_at",
+        "COLUMN_TYPE": "date",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "received",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "penalty",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "interest",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "principal",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "remaining_capital",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "payments",
+        "COLUMN_NAME": "method",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "store_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "code",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "name",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "description",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "supplier",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "brand",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "unit",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "image_url",
+        "COLUMN_TYPE": "varchar(1000)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "cash_price",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "credit_price",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "currency",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "mode",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "products",
+        "COLUMN_NAME": "active",
+        "COLUMN_TYPE": "bit(1)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "purchase_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "product_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "product_name",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "quantity",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "cash_price",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "credit_price",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "unit_price",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchase_items",
+        "COLUMN_NAME": "subtotal",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "store_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "account_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "actor_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "request_key",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "request_hash",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "purchased_at",
+        "COLUMN_TYPE": "datetime(6)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "mode",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "months",
+        "COLUMN_TYPE": "int",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "currency",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "financed",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "capitalized",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "grace_interest",
+        "COLUMN_TYPE": "decimal(24,10)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "cutoff",
+        "COLUMN_TYPE": "datetime(6)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "period_zero",
+        "COLUMN_TYPE": "date",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "purchases",
+        "COLUMN_NAME": "terms_json",
+        "COLUMN_TYPE": "longtext",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "store_memberships",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "store_memberships",
+        "COLUMN_NAME": "store_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "store_memberships",
+        "COLUMN_NAME": "user_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "COLUMN_NAME": "name",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "stores",
+        "COLUMN_NAME": "business_type",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "stores",
+        "COLUMN_NAME": "address",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "stores",
+        "COLUMN_NAME": "phone",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "stores",
+        "COLUMN_NAME": "active",
+        "COLUMN_TYPE": "bit(1)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "support_tickets",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "support_tickets",
+        "COLUMN_NAME": "user_id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": "MUL"
+      },
+      {
+        "TABLE_NAME": "support_tickets",
+        "COLUMN_NAME": "subject",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "support_tickets",
+        "COLUMN_NAME": "message",
+        "COLUMN_TYPE": "longtext",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "support_tickets",
+        "COLUMN_NAME": "created_at",
+        "COLUMN_TYPE": "datetime(6)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "users",
+        "COLUMN_NAME": "id",
+        "COLUMN_TYPE": "bigint",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "PRI"
+      },
+      {
+        "TABLE_NAME": "users",
+        "COLUMN_NAME": "email",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": "UNI"
+      },
+      {
+        "TABLE_NAME": "users",
+        "COLUMN_NAME": "password_hash",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "users",
+        "COLUMN_NAME": "name",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "YES",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "users",
+        "COLUMN_NAME": "role",
+        "COLUMN_TYPE": "varchar(255)",
+        "IS_NULLABLE": "NO",
+        "COLUMN_KEY": ""
+      },
+      {
+        "TABLE_NAME": "users",
+        "COLUMN_NAME": "active",
+        "COLUMN_TYPE": "bit(1)",
+        "IS_NULLABLE": "NO"
+      }
+    ]
+  }
+}

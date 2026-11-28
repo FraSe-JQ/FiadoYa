@@ -1,11 +1,13 @@
 import { Component, input } from "@angular/core";
+import { DismissHelpDirective } from "./dismiss-help.directive";
 @Component({
   selector: "fy-field",
   standalone: true,
+  imports: [DismissHelpDirective],
   template: `<div class="field">
     <div class="field-title">
       <span>{{ label() }}</span>
-      <details>
+      <details fyDismissHelp>
         <summary [attr.aria-label]="'Ayuda: ' + label()">?</summary>
         <p>{{ help() }}</p>
       </details>
