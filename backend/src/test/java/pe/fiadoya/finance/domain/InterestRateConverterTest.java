@@ -50,8 +50,32 @@ class InterestRateConverterTest {
   }
 
   @Test
-  void incompatibleNominalCapitalizationIsRejected() {
+  void annualNominal24WithSevenDayCapitalizationUsesFractionalExponents() {
+    Rate rate = new Rate(new BigDecimal("24"), RateType.NOMINAL, 360, 7);
+    BigDecimal actual = rate.effective(30);
+    BigDecimal expected = new BigDecimal("0.02015387933651424935634791884053594");
+    assertTrue(
+        actual.subtract(expected).abs().compareTo(new BigDecimal("1e-32")) < 0,
+        () -> "TEM obtenida: " + actual);
+  }
+
+  @Test
+  void rateDayBoundsAreEnforcedAndEffectiveRatesNeedNoCapitalization() {
+    for (int invalid : new int[] {0, 361}) {
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> new Rate(BigDecimal.ONE, RateType.EFFECTIVE, invalid, 0));
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> new Rate(BigDecimal.ONE, RateType.NOMINAL, 360, invalid));
+    }
     assertThrows(
-        IllegalArgumentException.class, () -> new Rate(BigDecimal.ONE, RateType.NOMINAL, 90, 28));
+        IllegalArgumentException.class, () -> new Rate(BigDecimal.ONE, RateType.NOMINAL, 90, 91));
+    assertDoesNotThrow(() -> new Rate(BigDecimal.ONE, RateType.NOMINAL, 1, 1));
+    assertDoesNotThrow(() -> new Rate(BigDecimal.ONE, RateType.NOMINAL, 360, 360));
+    assertEquals(
+        0,
+        new BigDecimal("0.01")
+            .compareTo(new Rate(BigDecimal.ONE, RateType.EFFECTIVE, 7, 0).effective(7)));
   }
 }

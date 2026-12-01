@@ -46,6 +46,13 @@ public final class Model {
     public boolean revoked;
   }
 
+  public enum StoreReviewStatus {
+    PENDING,
+    APPROVED,
+    OBSERVED,
+    REJECTED
+  }
+
   @Entity(name = "Store")
   @Table(name = "stores")
   public static class Store {
@@ -64,6 +71,27 @@ public final class Model {
 
     @Column(name = "phone")
     public String phone;
+
+    @Column(name = "applicant_id")
+    public Long applicantId;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "registration_key", length = 64)
+    public String registrationKey;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "review_status", length = 20)
+    public StoreReviewStatus reviewStatus = StoreReviewStatus.APPROVED;
+
+    @Column(name = "review_reason", length = 1000)
+    public String reviewReason;
+
+    @Column(name = "review_revision")
+    public int reviewRevision;
+
+    public boolean reviewSuspended() {
+      return applicantId != null && !active && reviewStatus != StoreReviewStatus.APPROVED;
+    }
 
     @Column(name = "active")
     public boolean active = true;
@@ -510,6 +538,15 @@ public final class Model {
 
     @Column(name = "occurred_at")
     public java.time.Instant occurredAt;
+
+    @Column(name = "review_revision")
+    public Integer reviewRevision;
+
+    @Column(name = "review_reason", length = 1000)
+    public String reviewReason;
+
+    @Column(name = "store_snapshot", columnDefinition = "LONGTEXT")
+    public String storeSnapshot;
   }
 
   @Entity(name = "Ticket")

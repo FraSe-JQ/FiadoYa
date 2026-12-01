@@ -29,14 +29,17 @@ public class Access {
   /** El rol global nunca sustituye la membresía del comercio que se está consultando. */
   public boolean managesStore(Long storeId) {
     return platform()
-        || (user().role.equals("STORE_ADMIN")
+        || (!data.get(Store.class, storeId).reviewSuspended()
+            && user().role.equals("STORE_ADMIN")
             && data.first(
                     Membership.class, "where e.storeId=?1 and e.userId=?2", storeId, user().id)
                 .isPresent());
   }
 
   public Store store(Long id, boolean write) {
-    Store store = data.get(Store.class, id);
+    Store store = write ? data.lock(Store.class, id) : data.get(Store.class, id);
+    if (store.reviewSuspended() && (write || !platform()))
+      throw new AccessDeniedException("Establecimiento suspendido por revisión");
     if (platform()) return store;
     User currentUser = user();
     boolean admin = managesStore(id);

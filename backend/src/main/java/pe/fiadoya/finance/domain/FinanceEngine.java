@@ -27,18 +27,15 @@ public final class FinanceEngine {
           || periodDays < 1
           || periodDays > 360)
         throw new IllegalArgumentException("Tasa inválida: porcentaje 0–1000 y periodo 1–360 días");
-      if (type == RateType.NOMINAL
-          && (capitalizationDays < 1
-              || capitalizationDays > periodDays
-              || periodDays % capitalizationDays != 0))
+      if (type == RateType.NOMINAL && (capitalizationDays < 1 || capitalizationDays > periodDays))
         throw new IllegalArgumentException(
-            "La capitalización debe dividir exactamente el periodo nominal");
+            "La capitalización debe estar entre 1 día y la periodicidad nominal");
     }
 
     /**
      * Obtiene i(d) decimal mediante InterestRateConverter: (1+i)^(d/D)-1 para efectiva, o
-     * (1+j/(D/c))^(d/c)-1 para nominal. Entrada porcentual, días comerciales no negativos; salida
-     * con precisión 34, sin redondeo monetario. Cero días/tasa produce cero. Informe 4.1.
+     * (1+j*c/D)^(d/c)-1 para nominal. Entrada porcentual, días comerciales no negativos; salida con
+     * precisión 34, sin redondeo monetario. Cero días/tasa produce cero. Informe 4.1.
      */
     public BigDecimal effective(int days) {
       return new InterestRateConverter().effectiveRate(this, days);
@@ -93,7 +90,10 @@ public final class FinanceEngine {
       BigDecimal tem,
       BigDecimal ted,
       List<Row> rows,
-      BigDecimal total) {}
+      BigDecimal total,
+      LocalDate purchaseDate,
+      Rate compensatoryRate,
+      BigDecimal effectiveGraceRate) {}
 
   /**
    * Redondea un importe a dos decimales HALF_UP: resultado=round(importe,2). Entrada y salida en la

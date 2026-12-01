@@ -2,7 +2,6 @@ package pe.fiadoya.reporting.application;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import pe.fiadoya.shared.application.OperationalClock;
 import pe.fiadoya.shared.infrastructure.*;
 import pe.fiadoya.shared.infrastructure.Model.Store;
@@ -20,7 +19,6 @@ public class CycleScheduler {
   }
 
   @Scheduled(cron = "0 * * * * *", zone = "America/Lima")
-  @Transactional
   public void close() {
     for (Store s : data.list(Store.class, "where e.active=true")) cycles.close(s.id, clock.now());
   }

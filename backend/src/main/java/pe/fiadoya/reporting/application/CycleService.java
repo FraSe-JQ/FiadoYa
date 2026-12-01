@@ -25,8 +25,47 @@ public class CycleService {
     this.credit = credit;
   }
 
+  public record Closure(BillingCycle cycle, String customerName, String currency) {}
+
+  public record Status(int accountCount, LocalDateTime nextCutoff, List<Closure> closures) {}
+
+  @Transactional(readOnly = true)
+  public Status status(Long storeId, LocalDateTime asOf) {
+    var accounts = data.list(Account.class, "where e.storeId=?1", storeId);
+    Map<Long, String> customerNames = new HashMap<>();
+    for (Customer customer : data.list(Customer.class, "where e.storeId=?1", storeId))
+      customerNames.put(customer.id, (customer.firstName + " " + customer.lastName).strip());
+    Map<Long, String> names = new HashMap<>();
+    Map<Long, String> currencies = new HashMap<>();
+    LocalDateTime next = null;
+    for (Account account : accounts) {
+      names.put(account.id, customerNames.getOrDefault(account.customerId, "Cliente sin nombre"));
+      currencies.put(account.id, account.currency);
+      var terms = credit.latest(account.id);
+      YearMonth month = YearMonth.from(asOf);
+      LocalDateTime cutoff = FinanceEngine.day(month, terms.cutoffDay).atTime(terms.cutoffTime);
+      if (!cutoff.isAfter(asOf))
+        cutoff = FinanceEngine.day(month.plusMonths(1), terms.cutoffDay).atTime(terms.cutoffTime);
+      if (next == null || cutoff.isBefore(next)) next = cutoff;
+    }
+    var closures =
+        data
+            .list(
+                BillingCycle.class, "where e.storeId=?1 order by e.cutoff desc,e.id desc", storeId)
+            .stream()
+            .map(
+                cycle ->
+                    new Closure(
+                        cycle,
+                        names.getOrDefault(cycle.accountId, "Cliente sin nombre"),
+                        currencies.get(cycle.accountId)))
+            .toList();
+    return new Status(accounts.size(), next, closures);
+  }
+
   @Transactional
   public int close(Long storeId, LocalDateTime asOf) {
+    if (data.lock(Store.class, storeId).reviewSuspended()) return 0;
     int count = 0;
     for (Account account : data.list(Account.class, "where e.storeId=?1 order by e.id", storeId)) {
       data.lock(Account.class, account.id);

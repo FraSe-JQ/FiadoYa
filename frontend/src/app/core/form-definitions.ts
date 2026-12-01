@@ -1,6 +1,63 @@
 import { EditorField } from "../shared/editor.component";
 const options = (values: string[]) =>
   values.map((value) => ({ value, label: value }));
+const standardRateDays = [15, 30, 60, 90, 180, 360];
+const rateDayOptions = [
+  ...standardRateDays.map((day) => ({ value: day, label: `${day} días` })),
+  { value: "other", label: "Otros: ___ días" },
+];
+
+function rateDayFields(
+  prefix: string,
+  kind: "Period" | "Capitalization",
+): EditorField[] {
+  const key = prefix + kind;
+  const capitalization = kind === "Capitalization";
+  const label = capitalization ? "Capitalización" : "Periodicidad";
+  const shown = (values: Record<string, any>) =>
+    !capitalization || values[prefix + "Type"] === "NOMINAL";
+  return [
+    {
+      key,
+      label: `${label} (días)`,
+      options: rateDayOptions,
+      visibleWhen: shown,
+      help: capitalization
+        ? "Frecuencia de capitalización nominal en días comerciales. Debe ser menor o igual a la periodicidad."
+        : "Periodo comercial al que corresponde el porcentaje. Elige 360 para una tasa anual u Otros para ingresar una duración.",
+    },
+    {
+      key: key + "Other",
+      label: `${label} personalizada (días)`,
+      type: "number",
+      min: 1,
+      max: 360,
+      step: "1",
+      visibleWhen: (values) => shown(values) && values[key] === "other",
+      help: "Ingresa un número entero entre 1 y 360 días.",
+    },
+  ];
+}
+
+function rateDays(
+  values: Record<string, any>,
+  key: string,
+  label: string,
+): number {
+  const input = values[key] === "other" ? values[key + "Other"] : values[key];
+  const days = typeof input === "string" ? Number(input) : input;
+  if (!Number.isInteger(days) || days < 1 || days > 360)
+    throw new RangeError(
+      `${label} debe expresarse en días enteros entre 1 y 360.`,
+    );
+  return days;
+}
+
+function initialRateDays(key: string, days: number) {
+  return standardRateDays.includes(days)
+    ? { [key]: days }
+    : { [key]: "other", [key + "Other"]: days };
+}
 export const storeFields: EditorField[] = [
   {
     key: "name",
@@ -154,12 +211,9 @@ export const customerFields: EditorField[] = [
   },
   {
     key: "userId",
-    label: "ID de usuario vinculado",
-    type: "number",
-    required: false,
-    min: 1,
-    step: "1",
-    help: "Acceso de consulta del cliente. Ejemplo: 3. Opcional; usuario registrado, mismo correo y consentimiento requerido.",
+    label: "Cuenta de FiadoYa",
+    type: "customer-link",
+    help: "Opcional. Para dar acceso a la cuenta corriente, busca con el correo completo de la ficha, selecciona la cuenta y registra el consentimiento.",
   },
   {
     key: "consent",
@@ -241,27 +295,8 @@ export const customerFields: EditorField[] = [
       options: options(["NOMINAL", "EFFECTIVE"]),
       help: "NOMINAL requiere frecuencia de capitalización; EFFECTIVE ya incorpora capitalización. Ejemplo: NOMINAL.",
     },
-    {
-      key: prefix + "Period",
-      label: "Periodicidad (días)",
-      options: [
-        { value: 360, label: "Anual · 360 días" },
-        { value: 180, label: "Semestral · 180 días" },
-        { value: 90, label: "Trimestral · 90 días" },
-        { value: 30, label: "Mensual · 30 días" },
-        { value: 1, label: "Diaria · 1 día" },
-      ],
-      help: "Periodo comercial al que corresponde el porcentaje. Ejemplo: 360 para una tasa anual. No son días calendario.",
-    },
-    {
-      key: prefix + "Capitalization",
-      label: "Capitalización (días)",
-      type: "number",
-      min: 1,
-      max: 360,
-      step: "1",
-      help: "Frecuencia de capitalización nominal. Ejemplo: 30 para mensual. Debe dividir el periodo original; en tasa efectiva se ignora.",
-    },
+    ...rateDayFields(prefix, "Period"),
+    ...rateDayFields(prefix, "Capitalization"),
   ]),
 ];
 export const defaultCustomer = {
@@ -291,12 +326,26 @@ export const defaultCustomer = {
   penaltyCapitalization: 30,
 };
 export function customerPayload(values: Record<string, any>) {
-  const rate = (prefix: string) => ({
-    percent: values[prefix + "Percent"],
-    type: values[prefix + "Type"],
-    periodDays: Number(values[prefix + "Period"]),
-    capitalizationDays: Number(values[prefix + "Capitalization"]),
-  });
+  const rate = (prefix: string, label: string) => {
+    const type = values[prefix + "Type"];
+    const periodDays = rateDays(
+      values,
+      prefix + "Period",
+      `La periodicidad ${label}`,
+    );
+    const result = { percent: values[prefix + "Percent"], type, periodDays };
+    if (type !== "NOMINAL") return result;
+    const capitalizationDays = rateDays(
+      values,
+      prefix + "Capitalization",
+      `La capitalización ${label}`,
+    );
+    if (capitalizationDays > periodDays)
+      throw new RangeError(
+        `La capitalización ${label} debe ser menor o igual a su periodicidad.`,
+      );
+    return { ...result, capitalizationDays };
+  };
   return {
     userId: values["userId"] || null,
     documentType: values["documentType"],
@@ -315,8 +364,8 @@ export function customerPayload(values: Record<string, any>) {
       cutoffDay: values["cutoffDay"],
       cutoffTime: values["cutoffTime"],
       paymentDay: values["paymentDay"],
-      compensatory: rate("compensatory"),
-      penalty: rate("penalty"),
+      compensatory: rate("compensatory", "compensatoria"),
+      penalty: rate("penalty", "moratoria"),
     },
   };
 }
@@ -326,13 +375,24 @@ export function flattenCustomer(entry: any) {
   return {
     ...c,
     ...t,
+    linkedAccountEmail: c.userId ? c.email : "",
     compensatoryPercent: t.compensatory.percent,
     compensatoryType: t.compensatory.type,
-    compensatoryPeriod: t.compensatory.periodDays,
-    compensatoryCapitalization: t.compensatory.capitalizationDays || 30,
+    ...initialRateDays("compensatoryPeriod", t.compensatory.periodDays),
+    ...initialRateDays(
+      "compensatoryCapitalization",
+      t.compensatory.type === "NOMINAL"
+        ? t.compensatory.capitalizationDays
+        : Math.min(30, t.compensatory.periodDays),
+    ),
     penaltyPercent: t.penalty.percent,
     penaltyType: t.penalty.type,
-    penaltyPeriod: t.penalty.periodDays,
-    penaltyCapitalization: t.penalty.capitalizationDays || 30,
+    ...initialRateDays("penaltyPeriod", t.penalty.periodDays),
+    ...initialRateDays(
+      "penaltyCapitalization",
+      t.penalty.type === "NOMINAL"
+        ? t.penalty.capitalizationDays
+        : Math.min(30, t.penalty.periodDays),
+    ),
   };
 }

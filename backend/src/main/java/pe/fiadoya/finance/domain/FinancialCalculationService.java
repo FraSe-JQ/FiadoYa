@@ -61,6 +61,9 @@ public final class FinancialCalculationService {
         monthlyRate,
         converter.effectiveRate(terms.compensatory(), 1),
         rows,
-        rows.stream().map(Row::amount).reduce(BigDecimal.ZERO, BigDecimal::add));
+        rows.stream().map(Row::amount).reduce(BigDecimal.ZERO, BigDecimal::add),
+        purchase.toLocalDate(),
+        terms.compensatory(),
+        converter.effectiveRate(terms.compensatory(), grace.days()));
   }
 }

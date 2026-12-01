@@ -35,7 +35,7 @@ import { FieldComponent } from "../shared/field.component";
       ><select
         id="account-select"
         [(ngModel)]="accountId"
-        (ngModelChange)="load()"
+        (ngModelChange)="selectAccount($event)"
       >
         <option [ngValue]="null">Seleccionar cliente</option>
         @for (entry of customers(); track entry.account.id) {
@@ -74,28 +74,266 @@ import { FieldComponent } from "../shared/field.component";
           detail.customer.active ? "Cliente activo" : "Cliente inactivo"
         }}</span>
       </div>
-      <div class="metrics">
-        <article>
-          <span>Capital pendiente</span
-          ><strong>{{ money(detail.account.used) }}</strong
-          ><small>Incluye gracia capitalizada</small>
-        </article>
-        <article>
-          <span>Crédito disponible</span
-          ><strong class="green">{{ money(detail.available) }}</strong
-          ><small>Límite {{ money(detail.terms.creditLimit) }}</small>
-        </article>
-        <article>
-          <span>Interés compensatorio</span
-          ><strong>{{ money(detail.interest) }}</strong
-          ><small>De las obligaciones pendientes</small>
-        </article>
-        <article>
-          <span>Interés moratorio</span
-          ><strong class="red">{{ money(detail.penalty) }}</strong
-          ><small>Solo sobre obligaciones vencidas</small>
-        </article>
-      </div>
+      @if (detail.purchaseBalances) {
+        <section class="panel account-card">
+          <h3>Condiciones crediticias vigentes</h3>
+          <dl class="account-facts">
+            <div>
+              <dt>Tasa compensatoria pactada</dt>
+              <dd>{{ rateLabel(detail.terms.compensatory) }}</dd>
+            </div>
+            <div>
+              <dt>Tasa moratoria pactada</dt>
+              <dd>{{ rateLabel(detail.terms.penalty) }}</dd>
+            </div>
+            <div>
+              <dt>Tasa efectiva mensual</dt>
+              <dd>{{ detail.currentTem * 100 | number: "1.2-7" }} %</dd>
+            </div>
+            <div>
+              <dt>Base de cálculo</dt>
+              <dd>30/360 comercial</dd>
+            </div>
+          </dl>
+        </section>
+        <div class="account-card-grid">
+          <section class="panel account-card">
+            <h3>Línea de crédito</h3>
+            <span class="fine">Crédito disponible</span>
+            <strong class="account-card-amount green">{{
+              money(detail.available)
+            }}</strong>
+            <div class="account-meter" aria-hidden="true">
+              <span
+                [style.width.%]="
+                  share(detail.account.used, detail.terms.creditLimit)
+                "
+              ></span>
+            </div>
+            <dl class="account-facts">
+              <div>
+                <dt>Límite de crédito</dt>
+                <dd>{{ money(detail.terms.creditLimit) }}</dd>
+              </div>
+              <div>
+                <dt>Capital comprometido</dt>
+                <dd>{{ money(detail.account.used) }}</dd>
+              </div>
+              @if (detail.terms.creditLimit > 0) {
+                <div>
+                  <dt>Utilización</dt>
+                  <dd>
+                    {{
+                      (detail.account.used / detail.terms.creditLimit) * 100
+                        | number: "1.0-2"
+                    }}
+                    %
+                  </dd>
+                </div>
+              }
+            </dl>
+          </section>
+          <section class="panel account-card">
+            <h3>Capital pendiente consolidado</h3>
+            <strong class="account-card-amount">{{
+              money(detail.account.used)
+            }}</strong>
+            <p class="fine">
+              Incluye la gracia capitalizada en compras a cuotas.
+            </p>
+            <dl class="account-facts">
+              @for (
+                balance of detail.purchaseBalances;
+                track balance.purchaseId
+              ) {
+                @if (balance.remainingCapital > 0) {
+                  <div>
+                    <dt>Compra #{{ balance.purchaseId }}</dt>
+                    <dd>
+                      {{ money(balance.remainingCapital) }} ·
+                      {{
+                        share(balance.remainingCapital, detail.account.used)
+                          | number: "1.0-2"
+                      }}
+                      %
+                    </dd>
+                    <div class="account-meter" aria-hidden="true">
+                      <span
+                        [style.width.%]="
+                          share(balance.remainingCapital, detail.account.used)
+                        "
+                      ></span>
+                    </div>
+                  </div>
+                }
+              }
+            </dl>
+            @if (!detail.account.used) {
+              <p class="fine">La cuenta no tiene capital pendiente.</p>
+            }
+          </section>
+          <section class="panel account-card">
+            <h3>Composición de la deuda</h3>
+            <strong class="account-card-amount">{{
+              money(detail.projectedDebt)
+            }}</strong>
+            <p class="fine">
+              Total proyectado con la mora al {{ today | date: "dd/MM/yyyy" }}.
+            </p>
+            <div class="account-debt-bar" aria-hidden="true">
+              <span
+                [style.width.%]="
+                  share(detail.account.used, detail.projectedDebt)
+                "
+              ></span>
+              <span
+                [style.width.%]="
+                  share(detail.accruedInterest, detail.projectedDebt)
+                "
+              ></span>
+              <span
+                [style.width.%]="
+                  share(detail.futureInterest, detail.projectedDebt)
+                "
+              ></span>
+              <span
+                [style.width.%]="share(detail.penalty, detail.projectedDebt)"
+              ></span>
+            </div>
+            <dl class="account-facts">
+              <div>
+                <dt>Capital pendiente</dt>
+                <dd>{{ money(detail.account.used) }}</dd>
+              </div>
+              <div>
+                <dt>Compensatorio devengado pendiente</dt>
+                <dd>{{ money(detail.accruedInterest) }}</dd>
+              </div>
+              <div>
+                <dt>Compensatorio futuro</dt>
+                <dd>{{ money(detail.futureInterest) }}</dd>
+              </div>
+              <div>
+                <dt>Mora al corte</dt>
+                <dd>{{ money(detail.penalty) }}</dd>
+              </div>
+              <div>
+                <dt>Total exigible hoy</dt>
+                <dd>{{ money(quote?.total ?? 0) }}</dd>
+              </div>
+              <div>
+                <dt>Obligaciones futuras</dt>
+                <dd>{{ money(detail.futureDebt) }}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+        <div class="two-columns account-payment-grid">
+          <section class="panel account-card">
+            <h3>Obligaciones exigibles</h3>
+            @for (due of quote?.obligations ?? []; track due.obligation.id) {
+              <details class="schedule-detail account-due">
+                <summary>
+                  Compra #{{ due.obligation.purchaseId }} · Cuota
+                  {{ due.obligation.number }} · {{ money(due.total) }}
+                </summary>
+                <div class="schedule-body">
+                  <p class="fine">
+                    Vence el {{ due.obligation.dueDate | date: "dd/MM/yyyy" }}
+                  </p>
+                  <dl class="account-facts">
+                    <div>
+                      <dt>Capital</dt>
+                      <dd>{{ money(due.obligation.principal) }}</dd>
+                    </div>
+                    <div>
+                      <dt>Interés compensatorio</dt>
+                      <dd>{{ money(due.obligation.interest) }}</dd>
+                    </div>
+                    <div>
+                      <dt>Tiempo de atraso</dt>
+                      <dd>{{ due.lateDays }} días comerciales</dd>
+                    </div>
+                    @if (due.penaltyRate) {
+                      <div>
+                        <dt>Tasa efectiva aplicada al atraso</dt>
+                        <dd>
+                          {{
+                            due.effectivePenaltyRate * 100 | number: "1.2-10"
+                          }}
+                          %
+                        </dd>
+                      </div>
+                    }
+                    <div>
+                      <dt>Importe de la mora</dt>
+                      <dd>
+                        <strong>{{ money(due.penalty) }}</strong>
+                      </dd>
+                    </div>
+                    @if (due.penaltyRate) {
+                      <div>
+                        <dt>Tasa moratoria pactada en la compra</dt>
+                        <dd>{{ rateLabel(due.penaltyRate) }}</dd>
+                      </div>
+                      <div>
+                        <dt>Base de cálculo (capital + compensatorio)</dt>
+                        <dd>{{ money(due.obligation.amount) }}</dd>
+                      </div>
+                    }
+                  </dl>
+                  @if (due.penaltyRate) {
+                    <p class="fine">
+                      La mora se obtiene multiplicando la base por la tasa
+                      efectiva del atraso y redondeando a dos decimales.
+                    </p>
+                  }
+                </div>
+              </details>
+            } @empty {
+              <p class="fine">No hay obligaciones exigibles al corte.</p>
+            }
+          </section>
+          <section class="panel account-card">
+            <h3>Distribución del pago completo</h3>
+            @if (quote?.total > 0) {
+              <p>
+                Importe a liquidar <strong>{{ money(quote.total) }}</strong>
+              </p>
+              <ol class="account-allocation">
+                <li>
+                  <span>Interés moratorio</span
+                  ><strong>{{ money(quote.penalty) }}</strong>
+                </li>
+                <li>
+                  <span>Interés compensatorio</span
+                  ><strong>{{ money(quote.interest) }}</strong>
+                </li>
+                <li>
+                  <span>Amortización de capital</span
+                  ><strong>{{ money(quote.principal) }}</strong>
+                </li>
+              </ol>
+              <dl class="account-facts">
+                <div>
+                  <dt>Crédito disponible después del pago</dt>
+                  <dd>
+                    {{
+                      money(
+                        asNumber(detail.available) + asNumber(quote.principal)
+                      )
+                    }}
+                  </dd>
+                </div>
+              </dl>
+            } @else {
+              <p class="fine">
+                La distribución se muestra cuando hay un importe exigible.
+              </p>
+            }
+          </section>
+        </div>
+      }
       @if (!readOnly()) {
         <section class="panel settlement">
           <div>
@@ -154,6 +392,241 @@ import { FieldComponent } from "../shared/field.component";
       }
       <section class="panel">
         <h3>Obligaciones y cronogramas</h3>
+        @if (detail.purchases.length) {
+          <fy-field
+            label="Cronograma por compra"
+            help="Elige una compra para ver sus cuotas. Todas las compras muestra las obligaciones de la cuenta."
+          >
+            <label class="sr-only" for="schedule-purchase"
+              >Cronograma por compra</label
+            >
+            <select id="schedule-purchase" [(ngModel)]="purchaseId">
+              <option [ngValue]="null">Todas las compras</option>
+              @for (purchase of detail.purchases; track purchase.id) {
+                <option [ngValue]="purchase.id">
+                  Compra #{{ purchase.id }} ·
+                  {{ purchase.purchasedAt | date: "dd/MM/yyyy" }} ·
+                  {{ money(purchase.financed) }}
+                </option>
+              }
+            </select>
+          </fy-field>
+        }
+        @if (selectedPurchase(); as purchase) {
+          @if (selectedBalance(); as balance) {
+            @let rows = scheduleObligations();
+            <div class="two-columns purchase-insights">
+              <article class="panel account-card">
+                <h4>Resumen financiero · Compra #{{ purchase.id }}</h4>
+                <dl class="account-facts">
+                  <div>
+                    <dt>Tasa compensatoria histórica</dt>
+                    <dd>{{ rateLabel(balance.terms.compensatory) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Tasa moratoria histórica</dt>
+                    <dd>{{ rateLabel(balance.terms.penalty) }}</dd>
+                  </div>
+                  <div>
+                    <dt>TEM histórica</dt>
+                    <dd>{{ balance.tem * 100 | number: "1.2-7" }} %</dd>
+                  </div>
+                  <div>
+                    <dt>Capital original</dt>
+                    <dd>{{ money(purchase.financed) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Capital financiado</dt>
+                    <dd>{{ money(purchase.capitalized) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Capital pendiente</dt>
+                    <dd>{{ money(balance.remainingCapital) }}</dd>
+                  </div>
+                  @if (purchase.mode === "INSTALLMENTS") {
+                    <div>
+                      <dt>Gracia incluida en capital</dt>
+                      <dd>{{ money(purchase.graceInterest) }}</dd>
+                    </div>
+                    <div>
+                      <dt>Gracia devengada al corte</dt>
+                      <dd>{{ money(balance.accruedGrace) }}</dd>
+                    </div>
+                  }
+                  <div>
+                    <dt>Interés programado pendiente</dt>
+                    <dd>{{ money(balance.scheduledInterest) }}</dd>
+                  </div>
+                  <div>
+                    <dt>De ese interés, devengado</dt>
+                    <dd>{{ money(balance.accruedInterest) }}</dd>
+                  </div>
+                  <div>
+                    <dt>De ese interés, futuro</dt>
+                    <dd>
+                      {{
+                        money(
+                          balance.scheduledInterest - balance.accruedInterest
+                        )
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Total programado de la compra</dt>
+                    <dd>{{ money(balance.total) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Cuotas pagadas</dt>
+                    <dd>{{ balance.paidCount }} de {{ rows.length }}</dd>
+                  </div>
+                  <div>
+                    <dt>Avance de amortización</dt>
+                    <dd>
+                      {{
+                        share(
+                          purchase.capitalized - balance.remainingCapital,
+                          purchase.capitalized
+                        ) | number: "1.0-2"
+                      }}
+                      %
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+              <article class="panel account-card">
+                <h4>Línea de tiempo</h4>
+                <div
+                  class="schedule-scroll"
+                  tabindex="0"
+                  role="region"
+                  aria-label="Fechas de la compra seleccionada"
+                >
+                  <ol class="schedule-timeline">
+                    <li>
+                      <span>Compra</span
+                      ><strong>{{
+                        purchase.purchasedAt | date: "dd/MM/yyyy"
+                      }}</strong>
+                    </li>
+                    @if (purchase.mode === "INSTALLMENTS") {
+                      <li>
+                        <span>Fin de gracia</span
+                        ><strong>{{
+                          purchase.periodZero | date: "dd/MM/yyyy"
+                        }}</strong>
+                      </li>
+                    }
+                    @for (row of rows; track row.id) {
+                      <li>
+                        <span>Cuota {{ row.number }}</span
+                        ><strong>{{ row.dueDate | date: "dd/MM/yyyy" }}</strong>
+                      </li>
+                    }
+                  </ol>
+                </div>
+                <dl class="account-facts">
+                  <div>
+                    <dt>
+                      {{
+                        purchase.mode === "INSTALLMENTS"
+                          ? "Gracia"
+                          : "Plazo hasta el pago"
+                      }}
+                    </dt>
+                    <dd>{{ balance.graceDays }} días comerciales</dd>
+                  </div>
+                  @if (purchase.mode === "INSTALLMENTS") {
+                    <div>
+                      <dt>Amortización</dt>
+                      <dd>{{ balance.amortizationDays }} días comerciales</dd>
+                    </div>
+                    <div>
+                      <dt>Plazo total</dt>
+                      <dd>
+                        {{ balance.graceDays + balance.amortizationDays }} días
+                        comerciales
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              </article>
+              <article class="panel account-card">
+                <h4>Composición de las cuotas</h4>
+                <p class="payment-chart-legend">
+                  <span
+                    ><i class="schedule-swatch principal" aria-hidden="true"></i
+                    >Amortización</span
+                  ><span
+                    ><i class="schedule-swatch interest" aria-hidden="true"></i
+                    >Interés</span
+                  >
+                </p>
+                @let largest = largestPayment(rows);
+                <ol class="payment-chart" role="list">
+                  @for (row of rows; track row.id) {
+                    <li class="payment-chart-row">
+                      <strong>Cuota {{ row.number }}</strong>
+                      <div>
+                        <div class="payment-chart-track" aria-hidden="true">
+                          <span
+                            class="payment-chart-principal"
+                            [style.width.%]="share(row.principal, largest)"
+                          ></span
+                          ><span
+                            class="payment-chart-interest"
+                            [style.width.%]="share(row.interest, largest)"
+                          ></span>
+                        </div>
+                        <div class="payment-chart-values">
+                          <span
+                            ><span class="sr-only">Amortización </span
+                            >{{ money(row.principal) }}</span
+                          ><span
+                            ><span class="sr-only">Interés </span
+                            >{{ money(row.interest) }}</span
+                          >
+                        </div>
+                      </div>
+                      <strong class="payment-chart-total"
+                        ><span class="sr-only">Total </span
+                        >{{ money(row.amount) }}</strong
+                      >
+                    </li>
+                  }
+                </ol>
+              </article>
+              <article class="panel account-card">
+                <h4>Evolución del saldo programado</h4>
+                @if (rows.length) {
+                  <svg
+                    class="account-balance-chart"
+                    viewBox="0 0 320 135"
+                    role="img"
+                    aria-label="Evolución programada del capital desde la compra hasta el último pago. Los importes por cuota figuran en la tabla."
+                  >
+                    <path d="M8 8V125H312" class="account-chart-axis" />
+                    <polyline
+                      [attr.points]="balancePoints(purchase, rows)"
+                      class="account-chart-line"
+                    />
+                  </svg>
+                  <dl class="account-facts">
+                    <div>
+                      <dt>Capital financiado</dt>
+                      <dd>{{ money(purchase.capitalized) }}</dd>
+                    </div>
+                    <div>
+                      <dt>Saldo final programado</dt>
+                      <dd>{{ money(rows[rows.length - 1].closing) }}</dd>
+                    </div>
+                  </dl>
+                } @else {
+                  <p class="fine">Sin cuotas registradas para esta compra.</p>
+                }
+              </article>
+            </div>
+          }
+        }
         <div class="table-scroll">
           <table>
             <thead>
@@ -169,7 +642,7 @@ import { FieldComponent } from "../shared/field.component";
               </tr>
             </thead>
             <tbody>
-              @for (row of detail.obligations; track row.id) {
+              @for (row of scheduleObligations(); track row.id) {
                 <tr>
                   <td>#{{ row.purchaseId }} / {{ row.number }}</td>
                   <td>{{ row.dueDate | date: "dd/MM/yyyy" }}</td>
@@ -197,7 +670,11 @@ import { FieldComponent } from "../shared/field.component";
               } @empty {
                 <tr>
                   <td colspan="8" class="empty">
-                    Todavía no hay compras en esta cuenta.
+                    {{
+                      purchaseId === null
+                        ? "Todavía no hay compras en esta cuenta."
+                        : "Esta compra no tiene cuotas registradas."
+                    }}
                   </td>
                 </tr>
               }
@@ -336,6 +813,7 @@ export class AccountComponent {
   customers = input.required<any[]>();
   readOnly = input(false);
   accountId: number | null = null;
+  purchaseId: number | null = null;
   detail: any = null;
   quote: any = null;
   busy = false;
@@ -345,6 +823,7 @@ export class AccountComponent {
   confirming = false;
   today = "";
   private operationKey = "";
+  private loadVersion = 0;
   constructor() {
     effect(() => {
       const storeId = this.storeId();
@@ -352,16 +831,86 @@ export class AccountComponent {
         (entry) => entry.account.storeId === storeId,
       );
       if (!entries.length) {
-        this.accountId = null;
-        this.detail = null;
-        this.quote = null;
+        this.selectAccount(null);
         return;
       }
       if (!entries.some((entry) => entry.account.id === this.accountId)) {
-        this.accountId = entries[0].account.id;
-        this.load();
+        this.selectAccount(entries[0].account.id);
       }
     });
+  }
+  selectAccount(id: number | null) {
+    this.accountId = id;
+    this.purchaseId = null;
+    this.detail = null;
+    this.quote = null;
+    this.confirming = false;
+    this.error = "";
+    this.message = "";
+    this.operationKey = "";
+    if (id === null) {
+      this.loadVersion++;
+      this.busy = false;
+      return;
+    }
+    void this.load();
+  }
+  selectedPurchase() {
+    return this.detail?.purchases.find(
+      (purchase: { id: number }) => purchase.id === this.purchaseId,
+    );
+  }
+  selectedBalance() {
+    return this.detail?.purchaseBalances?.find(
+      (balance: { purchaseId: number }) =>
+        balance.purchaseId === this.purchaseId,
+    );
+  }
+  asNumber(value: unknown) {
+    return Number(value);
+  }
+  share(amount: number, denominator: number) {
+    return denominator > 0
+      ? Math.min(100, Math.max(0, (amount / denominator) * 100))
+      : 0;
+  }
+  largestPayment(rows: readonly { amount: number }[]) {
+    return Math.max(0, ...rows.map((row) => row.amount));
+  }
+  balancePoints(
+    purchase: { financed: number; capitalized: number; mode: string },
+    rows: readonly { closing: number }[],
+  ) {
+    const values = [purchase.financed];
+    if (purchase.mode === "INSTALLMENTS") values.push(purchase.capitalized);
+    values.push(...rows.map((row) => row.closing));
+    const max = Math.max(...values, 1);
+    return values
+      .map(
+        (value, index) =>
+          `${8 + (index * 304) / (values.length - 1)},${125 - (value / max) * 111}`,
+      )
+      .join(" ");
+  }
+  rateLabel(rate: {
+    type: string;
+    percent: number;
+    periodDays: number;
+    capitalizationDays: number;
+  }) {
+    const percent = new Intl.NumberFormat("es-PE", {
+      maximumFractionDigits: 10,
+    }).format(rate.percent);
+    return rate.type === "NOMINAL"
+      ? `${percent} % nominal a ${rate.periodDays} días · Capitalización cada ${rate.capitalizationDays} días`
+      : `${percent} % efectiva a ${rate.periodDays} días`;
+  }
+  scheduleObligations() {
+    return this.purchaseId === null
+      ? this.detail.obligations
+      : this.detail.obligations.filter(
+          (row: { purchaseId: number }) => row.purchaseId === this.purchaseId,
+        );
   }
   isOverdue(row: any) {
     return row.dueDate < this.today;
@@ -394,23 +943,35 @@ export class AccountComponent {
     }).format(Number(value));
   }
   async load() {
+    if (!this.accountId) return;
+    const version = ++this.loadVersion;
+    const base = `/stores/${this.storeId()}/accounts/${this.accountId}`;
     try {
-      if (!this.accountId) return;
       this.busy = true;
       this.error = "";
       try {
-        [this.detail, this.quote] = await Promise.all([
-          this.api.get(`/stores/${this.storeId()}/accounts/${this.accountId}`),
-          this.api.get(
-            `/stores/${this.storeId()}/accounts/${this.accountId}/quote`,
-          ),
+        const [detail, quote, clock] = await Promise.all([
+          this.api.get(base),
+          this.api.get(base + "/quote"),
+          this.api.get("/clock"),
         ]);
-        this.today = (await this.api.get("/clock")).dateTime.substring(0, 10);
+        if (version !== this.loadVersion) return;
+        this.detail = detail;
+        this.quote = detail.liquidation ?? quote;
+        this.today = detail.asOf ?? clock.dateTime.substring(0, 10);
+        if (
+          !detail.purchases.some(
+            (purchase: { id: number }) => purchase.id === this.purchaseId,
+          )
+        )
+          this.purchaseId = null;
         this.operationKey = createOperationKey();
       } catch (error: any) {
-        this.error = error.error?.message ?? "No se pudo consultar la cuenta.";
+        if (version === this.loadVersion)
+          this.error =
+            error.error?.message ?? "No se pudo consultar la cuenta.";
       } finally {
-        this.busy = false;
+        if (version === this.loadVersion) this.busy = false;
       }
     } finally {
       this.changeDetector.markForCheck();

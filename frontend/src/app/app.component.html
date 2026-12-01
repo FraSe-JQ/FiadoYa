@@ -53,7 +53,7 @@
           ><select
             id="store-switch"
             [(ngModel)]="storeId"
-            (ngModelChange)="editorType = ''; loadStore()"
+            (ngModelChange)="switchStore()"
             aria-describedby="store-help"
           >
             @for (store of stores; track store.id) {
@@ -113,9 +113,15 @@
           <div class="section-heading">
             <div>
               <h1>
-                {{ editingId ? "Editar" : "Registrar" }}
                 {{
-                  editorType === "store"
+                  editorType === "correction"
+                    ? "Corregir"
+                    : editingId
+                      ? "Editar"
+                      : "Registrar"
+                }}
+                {{
+                  ["store", "registration", "correction"].includes(editorType)
                     ? "establecimiento"
                     : editorType === "customer"
                       ? "cliente"
@@ -126,30 +132,56 @@
                           : "límite de tasa"
                 }}
               </h1>
-              <p>
-                Consulta el símbolo ? de cada campo para ver su formato y
-                restricciones.
-              </p>
+              @if (editorType === "registration") {
+                <p>
+                  Podrás operar desde esta sesión mientras se revisa el alta.
+                </p>
+              } @else {
+                <p>
+                  Consulta el símbolo ? de cada campo para ver su formato y
+                  restricciones.
+                </p>
+              }
             </div>
           </div>
           <section class="panel">
             <fy-editor
               [fields]="fields"
               [initial]="initial"
+              [storeId]="storeId"
               [busy]="busy"
+              [submitLabel]="
+                editorType === 'correction' ? 'Enviar correcciones' : 'Guardar'
+              "
               (saved)="save($event)"
-              (cancel)="editorType = ''"
+              (cancel)="cancelEditor()"
             />
+            @if (editorType === "registration" && registrations.length) {
+              <button
+                type="button"
+                class="text-button"
+                (click)="navigate('stores')"
+              >
+                Ver mis solicitudes
+              </button>
+            }
           </section>
         } @else if (page === "stores") {
           <div class="section-heading">
             <div>
               <h1>Establecimientos</h1>
-              <p>Comercios autorizados e historial independiente.</p>
+              <p>
+                Consulta el estado de tus comercios y las decisiones de
+                revisión.
+              </p>
             </div>
             @if (isPlatform()) {
-              <button type="button" (click)="openEditor('store')">
-                + Registrar comercio
+              <button
+                type="button"
+                class="secondary"
+                (click)="openEditor('store')"
+              >
+                Alta manual
               </button>
             }
           </div>
@@ -161,12 +193,13 @@
                     <th>Comercio</th>
                     <th>Giro comercial</th>
                     <th>Dirección</th>
-                    <th>Estado</th>
+                    <th>Revisión</th>
+                    <th>Operación</th>
                     <th></th>
                   </tr>
                 </thead>
                 <tbody>
-                  @for (store of stores; track store.id) {
+                  @for (store of listedStores(); track store.id) {
                     <tr>
                       <td>
                         <strong>{{ store.name }}</strong>
@@ -174,23 +207,70 @@
                       <td>{{ store.businessType }}</td>
                       <td>{{ store.address || "—" }}</td>
                       <td>
+                        {{ reviewLabels[store.reviewStatus] || "—" }}
+                        @if (store.reviewReason) {
+                          <p>{{ store.reviewReason }}</p>
+                        }
+                      </td>
+                      <td>
                         <span class="tag" [class.inactive]="!store.active">{{
-                          store.active ? "Activo" : "Inactivo"
+                          store.active
+                            ? "Activo"
+                            : store.applicantId &&
+                                store.reviewStatus !== "APPROVED"
+                              ? "Suspendido"
+                              : "Inactivo"
                         }}</span>
                       </td>
                       <td>
-                        <button
-                          type="button"
-                          class="text-button"
-                          (click)="openEditor('store', store)"
-                        >
-                          Editar
-                        </button>
+                        @if (canEditStore(store)) {
+                          <button
+                            type="button"
+                            class="text-button"
+                            (click)="openEditor('store', store)"
+                          >
+                            Editar
+                          </button>
+                        }
+                        @if (
+                          store.applicantId &&
+                          store.reviewStatus === "PENDING" &&
+                          isPlatform()
+                        ) {
+                          <button
+                            type="button"
+                            class="text-button"
+                            (click)="openReview(store)"
+                          >
+                            Revisar
+                          </button>
+                        }
+                        @if (
+                          store.applicantId === user.id &&
+                          store.reviewStatus === "OBSERVED"
+                        ) {
+                          <button
+                            type="button"
+                            class="text-button"
+                            (click)="openEditor('correction', store)"
+                          >
+                            Corregir y reenviar
+                          </button>
+                        }
+                        @if (store.applicantId) {
+                          <button
+                            type="button"
+                            class="text-button"
+                            (click)="showReviewHistory(store.id)"
+                          >
+                            Historial
+                          </button>
+                        }
                       </td>
                     </tr>
                   } @empty {
                     <tr>
-                      <td colspan="5" class="empty">
+                      <td colspan="6" class="empty">
                         Aún no hay establecimientos registrados.
                       </td>
                     </tr>
@@ -199,6 +279,80 @@
               </table>
             </div>
           </section>
+          @if (reviewStore) {
+            <section class="panel">
+              <h2>Revisar {{ reviewStore.name }}</h2>
+              <form class="editor" (ngSubmit)="submitReview()">
+                <div class="form-grid">
+                  <div>
+                    <label for="review-status">Decisión</label>
+                    <select
+                      id="review-status"
+                      name="review-status"
+                      [(ngModel)]="reviewStatus"
+                    >
+                      <option value="APPROVED">Aprobar</option>
+                      <option value="OBSERVED">Observar</option>
+                      <option value="REJECTED">Rechazar</option>
+                    </select>
+                  </div>
+                  @if (reviewStatus !== "APPROVED") {
+                    <div>
+                      <label for="review-reason">Motivo</label>
+                      <textarea
+                        id="review-reason"
+                        name="review-reason"
+                        [(ngModel)]="reviewReason"
+                        maxlength="1000"
+                        required
+                      ></textarea>
+                    </div>
+                  }
+                </div>
+                <div class="form-actions">
+                  <button
+                    type="button"
+                    class="secondary"
+                    (click)="reviewStore = null"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    [disabled]="
+                      busy ||
+                      (reviewStatus !== 'APPROVED' && !reviewReason.trim())
+                    "
+                  >
+                    Guardar decisión
+                  </button>
+                </div>
+              </form>
+            </section>
+          }
+          @if (historyStoreId) {
+            <section class="panel">
+              <h2>Historial de revisión</h2>
+              <ol>
+                @for (event of reviewHistory; track event.id) {
+                  <li>
+                    {{ reviewActions[event.action] }} ·
+                    {{ event.occurredAt | date: "dd/MM/yyyy HH:mm" : "-0500" }}
+                    @if (event.reviewReason) {
+                      <p>{{ event.reviewReason }}</p>
+                    }
+                  </li>
+                }
+              </ol>
+              <button
+                type="button"
+                class="secondary"
+                (click)="historyStoreId = null"
+              >
+                Cerrar historial
+              </button>
+            </section>
+          }
         } @else if (page === "help") {
           <div class="section-heading">
             <div>
@@ -276,7 +430,13 @@
           <div class="section-heading">
             <div>
               <h1>Configuración</h1>
-              <p>Acceso, calendario y políticas de la plataforma.</p>
+              <p>
+                {{
+                  isCustomer()
+                    ? "Consulta los datos de tu cuenta."
+                    : "Acceso, calendario y políticas de la plataforma."
+                }}
+              </p>
             </div>
           </div>
           <div class="two-columns">
@@ -366,39 +526,41 @@
                 </section>
               }
             }
-            <section class="panel">
-              <h2>Límites de tasas</h2>
-              <p>
-                Solo se aplican los límites registrados con moneda, vigencia y
-                fuente. No existen valores normativos predeterminados.
-              </p>
-              @for (limit of limits; track limit.id) {
-                <div class="movement">
-                  <div>
-                    <strong
-                      >{{ limit.currency }} · {{ limit.kind }} ·
-                      {{ limit.maxTeaPercent }}% TEA</strong
-                    ><small
-                      >{{ limit.validFrom }} — {{ limit.validUntil }}</small
-                    ><small>{{ limit.source }}</small>
-                  </div>
-                </div>
-              } @empty {
-                <p class="fine">
-                  Sin límites configurados. No se afirma cumplimiento legal
-                  integral.
+            @if (!isCustomer()) {
+              <section class="panel">
+                <h2>Límites de tasas</h2>
+                <p>
+                  Solo se aplican los límites registrados con moneda, vigencia y
+                  fuente. No existen valores normativos predeterminados.
                 </p>
-              }
-              @if (isPlatform()) {
-                <button
-                  class="secondary"
-                  type="button"
-                  (click)="openEditor('limit')"
-                >
-                  Registrar límite verificado
-                </button>
-              }
-            </section>
+                @for (limit of limits; track limit.id) {
+                  <div class="movement">
+                    <div>
+                      <strong
+                        >{{ limit.currency }} · {{ limit.kind }} ·
+                        {{ limit.maxTeaPercent }}% TEA</strong
+                      ><small
+                        >{{ limit.validFrom }} — {{ limit.validUntil }}</small
+                      ><small>{{ limit.source }}</small>
+                    </div>
+                  </div>
+                } @empty {
+                  <p class="fine">
+                    Sin límites configurados. No se afirma cumplimiento legal
+                    integral.
+                  </p>
+                }
+                @if (isPlatform()) {
+                  <button
+                    class="secondary"
+                    type="button"
+                    (click)="openEditor('limit')"
+                  >
+                    Registrar límite verificado
+                  </button>
+                }
+              </section>
+            }
           </div>
         } @else if (!storeId) {
           <section class="panel empty">
@@ -407,14 +569,9 @@
               {{
                 isPlatform()
                   ? "Registra el primer comercio para comenzar."
-                  : "La plataforma o el comercio debe asignarte acceso antes de operar."
+                  : "Elige Registrar negocio en el menú para empezar a operar."
               }}
             </p>
-            @if (isPlatform()) {
-              <button type="button" (click)="openEditor('store')">
-                Registrar establecimiento
-              </button>
-            }
           </section>
         } @else if (page === "sales") {
           <fy-pos
@@ -680,7 +837,7 @@
                   <table>
                     <thead>
                       <tr>
-                        <th>Cuenta</th>
+                        <th>Cliente</th>
                         <th>Vencimiento</th>
                         <th>Cuota</th>
                         <th class="numeric">Por cobrar</th>
@@ -693,7 +850,9 @@
                       ) {
                         <tr>
                           <td>
-                            <strong>Cuenta #{{ obligation.accountId }}</strong
+                            <strong>{{
+                              accountCustomerName(obligation.accountId)
+                            }}</strong
                             ><small>Compra #{{ obligation.purchaseId }}</small>
                           </td>
                           <td>
@@ -752,13 +911,6 @@
                       utilidad del negocio.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    class="secondary"
-                    (click)="closeCycles()"
-                  >
-                    Generar cierres pendientes
-                  </button>
                 </div>
                 <div class="projection">
                   @for (
@@ -773,6 +925,116 @@
                     <p class="empty">Sin cobros pendientes que proyectar.</p>
                   }
                 </div>
+              </section>
+              <section class="panel spaced">
+                <div class="section-heading">
+                  <div>
+                    <h2>Cierres de cuenta</h2>
+                    @if (cycleStatus?.nextCutoff) {
+                      <p>
+                        Próximo corte del establecimiento
+                        {{ cycleStatus.nextCutoff | date: "dd/MM/yyyy HH:mm" }}.
+                      </p>
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    class="secondary"
+                    [disabled]="closingCycles"
+                    (click)="closeCycles()"
+                  >
+                    {{
+                      closingCycles
+                        ? "Generando…"
+                        : "Generar cierres pendientes"
+                    }}
+                  </button>
+                </div>
+                @if (cycleStatus?.closures.length) {
+                  <fy-field
+                    label="Cierre guardado"
+                    help="Elige el cliente y la fecha de corte para abrir el listado guardado."
+                  >
+                    <label class="sr-only" for="report-closure"
+                      >Cierre guardado</label
+                    >
+                    <select
+                      id="report-closure"
+                      [ngModel]="selectedClosure"
+                      (ngModelChange)="viewClosure($event)"
+                    >
+                      <option [ngValue]="null" disabled>
+                        Selecciona un cierre
+                      </option>
+                      @for (
+                        entry of cycleStatus.closures;
+                        track entry.cycle.id
+                      ) {
+                        <option [ngValue]="entry">
+                          {{ entry.customerName }} ·
+                          {{ entry.cycle.cutoff | date: "dd/MM/yyyy HH:mm" }}
+                        </option>
+                      }
+                    </select>
+                  </fy-field>
+                  @if (selectedClosure) {
+                    <p class="fine">
+                      Listado guardado el
+                      {{
+                        selectedClosure.cycle.generatedAt
+                          | date: "dd/MM/yyyy HH:mm"
+                      }}.
+                    </p>
+                    <div class="table-scroll">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Compra / cuota</th>
+                            <th>Vencimiento</th>
+                            <th class="numeric">Capital</th>
+                            <th class="numeric">Interés</th>
+                            <th class="numeric">Importe</th>
+                            <th>Estado al cierre</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (row of closureObligations; track row.id) {
+                            <tr>
+                              <td>#{{ row.purchaseId }} / {{ row.number }}</td>
+                              <td>{{ row.dueDate | date: "dd/MM/yyyy" }}</td>
+                              <td class="numeric">
+                                {{
+                                  money(row.principal, selectedClosure.currency)
+                                }}
+                              </td>
+                              <td class="numeric">
+                                {{
+                                  money(row.interest, selectedClosure.currency)
+                                }}
+                              </td>
+                              <td class="numeric">
+                                {{
+                                  money(row.amount, selectedClosure.currency)
+                                }}
+                              </td>
+                              <td>{{ row.paid ? "Pagada" : "Pendiente" }}</td>
+                            </tr>
+                          } @empty {
+                            <tr>
+                              <td colspan="6" class="empty">
+                                Este cierre no tiene cuotas programadas.
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  }
+                } @else if (cycleStatus) {
+                  <p class="fine">
+                    Aún no hay cierres guardados en este establecimiento.
+                  </p>
+                }
               </section>
               <fy-yield [storeId]="storeId" [customers]="customers" />
               <section class="panel spaced">
@@ -795,7 +1057,7 @@
                           </td>
                           <td>{{ event.action }}</td>
                           <td>#{{ event.resource }}</td>
-                          <td>#{{ event.actorId }}</td>
+                          <td>{{ event.actorName }}</td>
                         </tr>
                       }
                     </tbody>

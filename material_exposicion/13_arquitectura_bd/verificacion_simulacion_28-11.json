@@ -1,0 +1,102 @@
+{
+  "fecha": "2026-11-28",
+  "entorno": "http://localhost:4200",
+  "api_real": true,
+  "compras_ni_pagos_registrados": true,
+  "checks": [
+    {
+      "modo": "normal",
+      "estado_http": 200,
+      "simulacion": {
+        "financed": 12,
+        "capitalized": 12.22,
+        "graceInterest": 0.22,
+        "graceDays": 27,
+        "periodZero": "2026-12-25",
+        "cycle": {
+          "cutoff": "2026-12-15T23:59:00",
+          "paymentDate": "2026-12-25"
+        },
+        "tea": 0.2682417945625453,
+        "tem": 0.02,
+        "ted": 0.0006603054822866627,
+        "rows": [
+          {
+            "number": 1,
+            "dueDate": "2027-01-25",
+            "opening": 12.22,
+            "interest": 0.24,
+            "principal": 6.05,
+            "amount": 6.29,
+            "closing": 6.17
+          },
+          {
+            "number": 2,
+            "dueDate": "2027-02-25",
+            "opening": 6.17,
+            "interest": 0.12,
+            "principal": 6.17,
+            "amount": 6.29,
+            "closing": 0
+          }
+        ],
+        "total": 12.58
+      },
+      "compras_antes": 1,
+      "compras_despues": 1,
+      "pagos_antes": 0,
+      "pagos_despues": 0,
+      "capital_antes": 36,
+      "capital_despues": 36,
+      "carga_cuenta_sin_error": true,
+      "errores_javascript": []
+    },
+    {
+      "modo": "sin crypto.randomUUID",
+      "estado_http": 200,
+      "simulacion": {
+        "financed": 12,
+        "capitalized": 12.22,
+        "graceInterest": 0.22,
+        "graceDays": 27,
+        "periodZero": "2026-12-25",
+        "cycle": {
+          "cutoff": "2026-12-15T23:59:00",
+          "paymentDate": "2026-12-25"
+        },
+        "tea": 0.2682417945625453,
+        "tem": 0.02,
+        "ted": 0.0006603054822866627,
+        "rows": [
+          {
+            "number": 1,
+            "dueDate": "2027-01-25",
+            "opening": 12.22,
+            "interest": 0.24,
+            "principal": 6.05,
+            "amount": 6.29,
+            "closing": 6.17
+          },
+          {
+            "number": 2,
+            "dueDate": "2027-02-25",
+            "opening": 6.17,
+            "interest": 0.12,
+            "principal": 6.17,
+            "amount": 6.29,
+            "closing": 0
+          }
+        ],
+        "total": 12.58
+      },
+      "compras_antes": 1,
+      "compras_despues": 1,
+      "pagos_antes": 0,
+      "pagos_despues": 0,
+      "capital_antes": 36,
+      "capital_despues": 36,
+      "carga_cuenta_sin_error": true,
+      "errores_javascript": []
+    }
+  ]
+}

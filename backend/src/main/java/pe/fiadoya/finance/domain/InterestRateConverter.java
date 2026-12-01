@@ -4,15 +4,16 @@ import static pe.fiadoya.finance.domain.FinanceEngine.*;
 
 import ch.obermuhlner.math.big.BigDecimalMath;
 import java.math.BigDecimal;
+import java.math.MathContext;
 
 public final class InterestRateConverter {
+  private static final MathContext WORKING_PRECISION =
+      new MathContext(MC.getPrecision() + 16, MC.getRoundingMode());
+
   /**
-   * Convierte una tasa porcentual nominal o efectiva access una tasa decimal efectiva para data
-   * dataías. Efectiva: i(data)=(1+i)^(data/D)-1. Nominal: i(data)=(1+j/(D/c))^(data/c)-1. D es el
-   * periodo original y c la capitalización, en dataías comerciales; j e i se dividen entre 100.
-   * Entrada: tasa validada y data>=0. Salida: fracción decimal, precisión 34, HALF_UP interno; no
-   * se redondea access dinero. data=0 o tasa=0 produce cero. Informe 4.1,
-   * docs/modelo-financiero.md.
+   * Convierte una tasa porcentual a una tasa efectiva decimal para d días comerciales. Efectiva:
+   * i(d)=(1+i)^(d/D)-1. Nominal: i(d)=(1+j*c/D)^(d/c)-1. D es la periodicidad y c la
+   * capitalización. Se conserva la precisión decimal de cálculo sin aplicar redondeo monetario.
    */
   public BigDecimal effectiveRate(Rate rate, int targetDays) {
     if (targetDays < 0) throw new IllegalArgumentException("Días negativos");
@@ -22,10 +23,13 @@ public final class InterestRateConverter {
     BigDecimal periodicRate =
         rate.type() == RateType.EFFECTIVE
             ? decimalRate
-            : decimalRate.divide(
-                BigDecimal.valueOf(rate.periodDays() / rate.capitalizationDays()), MC);
-    BigDecimal exponent = BigDecimal.valueOf(targetDays).divide(BigDecimal.valueOf(sourceDays), MC);
-    return BigDecimalMath.pow(BigDecimal.ONE.add(periodicRate), exponent, MC)
-        .subtract(BigDecimal.ONE, MC);
+            : decimalRate
+                .multiply(BigDecimal.valueOf(rate.capitalizationDays()))
+                .divide(BigDecimal.valueOf(rate.periodDays()), WORKING_PRECISION);
+    BigDecimal exponent =
+        BigDecimal.valueOf(targetDays).divide(BigDecimal.valueOf(sourceDays), WORKING_PRECISION);
+    return BigDecimalMath.pow(BigDecimal.ONE.add(periodicRate), exponent, WORKING_PRECISION)
+        .subtract(BigDecimal.ONE)
+        .round(MC);
   }
 }

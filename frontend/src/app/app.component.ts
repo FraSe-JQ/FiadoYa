@@ -47,6 +47,26 @@ export class AppComponent implements OnInit {
   user: any = null;
   initialized = false;
   stores: any[] = [];
+  registrations: any[] = [];
+  reviewStore: any = null;
+  reviewStatus = "APPROVED";
+  reviewReason = "";
+  historyStoreId: number | null = null;
+  reviewHistory: any[] = [];
+  readonly reviewLabels: Record<string, string> = {
+    PENDING: "Pendiente",
+    APPROVED: "Aprobado",
+    OBSERVED: "Observado",
+    REJECTED: "Rechazado",
+  };
+  readonly reviewActions: Record<string, string> = {
+    STORE_REGISTERED: "Alta registrada",
+    STORE_EDITED: "Datos editados",
+    STORE_OBSERVED: "Observado",
+    STORE_RESUBMITTED: "Correcciones reenviadas",
+    STORE_APPROVED: "Aprobado",
+    STORE_REJECTED: "Rechazado",
+  };
   customers: any[] = [];
   products: any[] = [];
   dashboard: any = null;
@@ -54,6 +74,10 @@ export class AppComponent implements OnInit {
   tickets: any[] = [];
   users: any[] = [];
   audit: any[] = [];
+  cycleStatus: any = null;
+  selectedClosure: any = null;
+  closureObligations: any[] = [];
+  closingCycles = false;
   limits: any[] = [];
   storeId: number | null = null;
   page = "dashboard";
@@ -100,6 +124,7 @@ export class AppComponent implements OnInit {
   nav = [
     { id: "dashboard", label: "Resumen", icon: "◫" },
     { id: "stores", label: "Establecimientos", icon: "▦" },
+    { id: "registration", label: "Registrar negocio", icon: "+" },
     { id: "customers", label: "Clientes", icon: "♙" },
     { id: "products", label: "Catálogo", icon: "▤" },
     { id: "sales", label: "Nueva venta", icon: "+" },
@@ -134,8 +159,26 @@ export class AppComponent implements OnInit {
     return this.user?.role === "PLATFORM_ADMIN";
   }
   visibleNav() {
+    if (this.isPlatform() || (this.storeId && !this.isCustomer()))
+      return this.nav;
     return this.nav.filter(
-      (item) => !this.isCustomer() || ["accounts", "help"].includes(item.id),
+      (item) =>
+        item.id === "registration" ||
+        item.id === "settings" ||
+        (this.storeId && item.id === "accounts"),
+    );
+  }
+  listedStores() {
+    const registeredIds = new Set(this.registrations.map((store) => store.id));
+    return [
+      ...this.registrations,
+      ...this.stores.filter((store) => !registeredIds.has(store.id)),
+    ];
+  }
+  canEditStore(store: any) {
+    return (
+      (this.isPlatform() || this.user.managedStoreIds?.includes(store.id)) &&
+      (store.active || !store.applicantId || store.reviewStatus === "APPROVED")
     );
   }
   store() {
@@ -144,13 +187,24 @@ export class AppComponent implements OnInit {
   stats() {
     return this.dashboard?.currencies?.[this.currency];
   }
+  accountCustomerName(accountId: number) {
+    const customer = this.customers.find(
+      (entry) => entry.account.id === accountId,
+    )?.customer;
+    return (
+      [customer?.firstName, customer?.lastName]
+        .filter(Boolean)
+        .join(" ")
+        .trim() || "Cliente sin nombre"
+    );
+  }
   title() {
     return this.nav.find((item) => item.id === this.page)?.label ?? "FiadoYa";
   }
-  money(value: any) {
+  money(value: any, currency = this.currency) {
     return new Intl.NumberFormat("es-PE", {
       style: "currency",
-      currency: this.currency,
+      currency,
     }).format(Number(value ?? 0));
   }
   async authenticated(user: any) {
@@ -166,12 +220,27 @@ export class AppComponent implements OnInit {
     try {
       this.busy = true;
       try {
-        this.stores = await this.api.get("/stores");
+        [this.user, this.stores, this.registrations] = await Promise.all([
+          this.api.get("/auth/me"),
+          this.api.get("/stores"),
+          this.api.get("/store-registrations"),
+        ]);
         this.clock = await this.api.get("/clock");
         this.clockValue = this.clock.dateTime.slice(0, 16);
         if (!this.storeId || !this.stores.some((s) => s.id === this.storeId))
           this.storeId = this.stores[0]?.id ?? null;
-        if (this.isCustomer()) this.page = "accounts";
+        if (
+          !this.storeId &&
+          this.registrations.length &&
+          ["accounts", "dashboard"].includes(this.page)
+        )
+          this.page = "stores";
+        else if (
+          !(this.page === "stores" && this.registrations.length) &&
+          !this.visibleNav().some((item) => item.id === this.page)
+        )
+          this.page =
+            this.storeId && !this.isCustomer() ? "dashboard" : "accounts";
         await this.loadStore();
       } catch (error: any) {
         this.showError(error);
@@ -183,8 +252,9 @@ export class AppComponent implements OnInit {
     }
   }
   async loadStore() {
+    const storeId = this.storeId;
     try {
-      if (!this.storeId) {
+      if (!storeId) {
         this.customers = [];
         this.products = [];
         this.dashboard = null;
@@ -192,35 +262,59 @@ export class AppComponent implements OnInit {
       }
       this.busy = true;
       try {
-        const base = `/stores/${this.storeId}`;
-        [this.customers, this.products] = await Promise.all([
+        const customerView = this.isCustomer();
+        const base = `/stores/${storeId}`;
+        const [customers, products, dashboard] = await Promise.all([
           this.api.get(base + "/customers"),
-          this.api.get(base + "/products"),
+          customerView ? [] : this.api.get(base + "/products"),
+          customerView ? null : this.api.get(base + "/dashboard"),
         ]);
-        if (!this.isCustomer())
-          this.dashboard = await this.api.get(base + "/dashboard");
-        else {
-          this.dashboard = null;
-          this.page = "accounts";
-        }
+        if (this.storeId !== storeId || this.isCustomer() !== customerView)
+          return;
+        this.customers = customers;
+        this.products = products;
+        this.dashboard = dashboard;
       } catch (error: any) {
-        this.showError(error);
+        if (this.storeId === storeId) this.showError(error);
       } finally {
-        this.busy = false;
+        if (this.storeId === storeId) this.busy = false;
       }
     } finally {
       this.changeDetector.markForCheck();
     }
   }
+  switchStore() {
+    this.editorType = "";
+    this.reviewStore = null;
+    this.historyStoreId = null;
+    this.error = "";
+    this.message = "";
+    this.page = this.isCustomer() ? "accounts" : "dashboard";
+    this.customers = [];
+    this.products = [];
+    this.dashboard = null;
+    void this.loadStore();
+  }
   async navigate(page: string) {
     try {
       this.page = page;
       this.editorType = "";
+      this.reviewStore = null;
+      this.historyStoreId = null;
+      this.selectedClosure = null;
       this.error = "";
       this.message = "";
       this.query = "";
       this.mobileNav = false;
       try {
+        if (page === "registration") {
+          this.openEditor("registration");
+          return;
+        }
+        if (page === "stores") {
+          await this.load();
+          return;
+        }
         this.clock = await this.api.get("/clock");
         if (["dashboard", "reports"].includes(page)) await this.loadStore();
         if (page === "help") {
@@ -229,18 +323,36 @@ export class AppComponent implements OnInit {
             this.api.get("/support"),
           ]);
         }
-        if (page === "settings") {
+        if (page === "settings" && !this.isCustomer()) {
           this.limits = await this.api.get("/rate-limits");
           if (this.isPlatform()) this.users = await this.api.get("/users");
         }
-        if (page === "reports" && this.storeId)
-          this.audit = await this.api.get(`/stores/${this.storeId}/audit`);
+        if (page === "reports" && this.storeId) {
+          const storeId = this.storeId;
+          this.audit = [];
+          this.cycleStatus = null;
+          const [audit, status] = await Promise.all([
+            this.api.get(`/stores/${storeId}/audit`),
+            this.api.get(`/stores/${storeId}/cycles`),
+          ]);
+          if (this.storeId === storeId && this.page === "reports") {
+            this.audit = audit;
+            this.cycleStatus = status;
+          }
+        }
       } catch (error: any) {
         this.showError(error);
       }
     } finally {
       this.changeDetector.markForCheck();
     }
+  }
+  cancelEditor() {
+    if (this.page === "registration") {
+      void this.navigate(this.isCustomer() ? "accounts" : "dashboard");
+      return;
+    }
+    this.editorType = "";
   }
   filteredCustomers() {
     return this.customers.filter((entry) =>
@@ -267,8 +379,13 @@ export class AppComponent implements OnInit {
     this.error = "";
     this.message = "";
     this.editingId = entry?.id ?? entry?.customer?.id ?? null;
-    if (type === "store") {
-      this.fields = storeFields;
+    if (["store", "registration", "correction"].includes(type)) {
+      this.fields =
+        type === "store" &&
+        this.isPlatform() &&
+        entry?.reviewStatus !== "PENDING"
+          ? storeFields
+          : storeFields.filter((field) => field.key !== "active");
       this.initial = entry ?? {
         name: "",
         businessType: "",
@@ -366,9 +483,15 @@ export class AppComponent implements OnInit {
   async save(values: Record<string, any>) {
     try {
       this.busy = true;
+      this.error = "";
       try {
-        let path =
-          this.editorType === "store"
+        const onboarding = ["registration", "correction"].includes(
+          this.editorType,
+        );
+        const creating = this.editorType === "registration";
+        const path = onboarding
+          ? "/store-registrations"
+          : this.editorType === "store"
             ? "/stores"
             : this.editorType === "article"
               ? "/help"
@@ -377,19 +500,73 @@ export class AppComponent implements OnInit {
                 : `/stores/${this.storeId}/${this.editorType === "customer" ? "customers" : "products"}`;
         const payload =
           this.editorType === "customer" ? customerPayload(values) : values;
-        if (this.editingId)
+        if (creating) {
+          const store = await this.api.post(path, payload);
+          this.storeId = store.id;
+          this.page = "dashboard";
+          this.message =
+            "Establecimiento activo. Puedes operar mientras se revisa el alta.";
+        } else if (this.editingId)
           await this.api.put(path + "/" + this.editingId, payload);
         else await this.api.post(path, payload);
+        if (!creating)
+          this.message = onboarding
+            ? "Correcciones enviadas. El establecimiento sigue suspendido hasta la aprobación."
+            : "Cambios guardados correctamente.";
         this.editorType = "";
-        this.message = "Cambios guardados correctamente.";
         await this.load();
         if (this.page === "help" || this.page === "settings")
           await this.navigate(this.page);
       } catch (error: any) {
-        this.showError(error);
+        if (error instanceof RangeError) this.error = error.message;
+        else this.showError(error);
       } finally {
         this.busy = false;
       }
+    } finally {
+      this.changeDetector.markForCheck();
+    }
+  }
+  openReview(store: any) {
+    this.reviewStore = store;
+    this.reviewStatus = "APPROVED";
+    this.reviewReason = "";
+    this.error = "";
+    this.message = "";
+  }
+  async submitReview() {
+    if (this.busy || !this.reviewStore) return;
+    this.busy = true;
+    this.error = "";
+    try {
+      await this.api.post(
+        `/store-registrations/${this.reviewStore.id}/review`,
+        {
+          status: this.reviewStatus,
+          revision: this.reviewStore.reviewRevision,
+          reason: this.reviewReason,
+        },
+      );
+      this.reviewStore = null;
+      this.historyStoreId = null;
+      this.message = "Decisión de revisión guardada.";
+      await this.load();
+    } catch (error: any) {
+      this.showError(error);
+    } finally {
+      this.busy = false;
+      this.changeDetector.markForCheck();
+    }
+  }
+  async showReviewHistory(id: number) {
+    this.historyStoreId = null;
+    try {
+      this.reviewHistory = await this.api.get(
+        `/store-registrations/${id}/history`,
+      );
+      this.historyStoreId = id;
+    } catch (error: any) {
+      this.showError(error);
     } finally {
       this.changeDetector.markForCheck();
     }
@@ -426,19 +603,58 @@ export class AppComponent implements OnInit {
     }
   }
   async closeCycles() {
+    const storeId = this.storeId;
+    if (!storeId || this.closingCycles) return;
+    this.closingCycles = true;
+    this.error = "";
+    this.message = "";
     try {
-      try {
-        const result = await this.api.post(
-          `/stores/${this.storeId}/cycles/close`,
-          {},
+      const { generated, status } = await this.api.post(
+        `/stores/${storeId}/cycles/close`,
+        {},
+      );
+      if (this.storeId !== storeId || this.page !== "reports") return;
+      const previousIds = new Set(
+        this.cycleStatus?.closures.map((entry: any) => entry.cycle.id),
+      );
+      const previousSelection = this.selectedClosure?.cycle.id;
+      this.cycleStatus = status;
+      if (generated) {
+        this.message =
+          generated === 1
+            ? "Se generó 1 cierre."
+            : `Se generaron ${generated} cierres.`;
+        this.viewClosure(
+          status.closures.find(
+            (entry: any) => !previousIds.has(entry.cycle.id),
+          ) ?? status.closures[0],
         );
-        this.message = `Cierres generados: ${result.generated}. Los cierres existentes se conservan sin duplicarse.`;
-      } catch (error: any) {
-        this.showError(error);
+      } else if (status.accountCount === 0) {
+        this.message = "El establecimiento aún no tiene cuentas que cerrar.";
+      } else {
+        this.message = status.closures.length
+          ? "No hay cierres pendientes. Puedes abrir los cierres guardados."
+          : "Todavía no se ha alcanzado la fecha del primer corte.";
+        if (status.closures.length)
+          this.viewClosure(
+            status.closures.find(
+              (entry: any) => entry.cycle.id === previousSelection,
+            ) ?? status.closures[0],
+          );
       }
+    } catch (error: any) {
+      if (this.storeId === storeId && this.page === "reports")
+        this.showError(error);
     } finally {
+      this.closingCycles = false;
       this.changeDetector.markForCheck();
     }
+  }
+  viewClosure(entry: any) {
+    this.selectedClosure = entry;
+    this.closureObligations = entry
+      ? JSON.parse(entry.cycle.snapshotJson).obligations
+      : [];
   }
   async support() {
     try {
@@ -463,6 +679,11 @@ export class AppComponent implements OnInit {
       await this.api.post("/auth/logout", {});
       this.user = null;
       this.storeId = null;
+      this.stores = [];
+      this.registrations = [];
+      this.editorType = "";
+      this.reviewStore = null;
+      this.historyStoreId = null;
       this.customers = [];
       this.products = [];
     } finally {

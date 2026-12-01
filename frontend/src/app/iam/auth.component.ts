@@ -30,7 +30,7 @@ import { FieldComponent } from "../shared/field.component";
         <p class="muted">
           {{
             register
-              ? "Tu registro habilita un perfil de cliente. La plataforma asigna los administradores."
+              ? "Crea tu cuenta para consultar tus créditos o registrar tu propio negocio."
               : "Ingresa para consultar y administrar tus cuentas."
           }}
         </p>

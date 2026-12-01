@@ -319,6 +319,461 @@ class WorkflowIntegrationTest {
   }
 
   @Test
+  void storeOnboardingChangesPermissionsForExistingSessionsAndPreservesHistory() throws Exception {
+    SecurityContextHolder.clearContext();
+    String owner = onboardingSession("CUSTOMER");
+    String outsider = onboardingSession("CUSTOMER");
+    String platform = onboardingSession("PLATFORM_ADMIN");
+    String registrations = "/api/store-registrations";
+    String original =
+        """
+        {"name":"Bodega del Barrio","businessType":"Bodega","address":"Av. Lima 120","active":false}
+        """;
+    String duplicate =
+        """
+        {"name":" bodega   del barrio ","businessType":"Otro","address":"av. lima 120"}
+        """;
+    String corrected =
+        """
+        {"name":"Bodega del Barrio","businessType":"Bodega","address":"Av. Lima 122","active":true}
+        """;
+    String product =
+        """
+        {"code":"AR-1","name":"Arroz","unit":"kg","cashPrice":10,"creditPrice":12,
+         "currency":"PEN","mode":"BOTH","active":true}
+        """;
+    mvc.perform(post(registrations).with(csrf()).contentType("application/json").content(original))
+        .andExpect(status().isUnauthorized());
+    mvc.perform(get("/api/auth/me").header("Authorization", owner))
+        .andExpect(jsonPath("$.role").value("CUSTOMER"));
+    long id = createRegistration(owner, original);
+    String application = registrations + "/" + id;
+    String business = "/api/stores/" + id;
+    String dashboard = business + "/dashboard";
+    long otherId = createRegistration(owner, original.replace("Barrio", "Centro"));
+
+    mvc.perform(get("/api/auth/me").header("Authorization", owner))
+        .andExpect(jsonPath("$.role").value("STORE_ADMIN"))
+        .andExpect(jsonPath("$.managedStoreIds", org.hamcrest.Matchers.hasItem((int) id)));
+    mvc.perform(get(dashboard).header("Authorization", owner)).andExpect(status().isOk());
+    mvc.perform(
+            post(business + "/products")
+                .with(csrf())
+                .header("Authorization", owner)
+                .contentType("application/json")
+                .content(product))
+        .andExpect(status().isOk());
+    mvc.perform(get(dashboard).header("Authorization", outsider)).andExpect(status().isForbidden());
+    mvc.perform(get(registrations).header("Authorization", outsider))
+        .andExpect(jsonPath("$").isEmpty());
+    mvc.perform(get(application + "/history").header("Authorization", outsider))
+        .andExpect(status().isForbidden());
+    mvc.perform(
+            post(registrations)
+                .with(csrf())
+                .header("Authorization", owner)
+                .contentType("application/json")
+                .content(duplicate))
+        .andExpect(status().isConflict());
+    mvc.perform(
+            post("/api/stores")
+                .with(csrf())
+                .header("Authorization", owner)
+                .contentType("application/json")
+                .content(original))
+        .andExpect(status().isForbidden());
+    decide(application, owner, "APPROVED", 1, "").andExpect(status().isForbidden());
+    decide(application, platform, "OBSERVED", 1, "   ").andExpect(status().isBadRequest());
+    decide(application, platform, "OBSERVED", 1, "Corrige la dirección")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.active").value(false));
+    mvc.perform(get(registrations).header("Authorization", owner))
+        .andExpect(
+            jsonPath("$[?(@.id==" + id + ")].reviewReason")
+                .value(org.hamcrest.Matchers.hasItem("Corrige la dirección")));
+    mvc.perform(get("/api/auth/me").header("Authorization", owner))
+        .andExpect(
+            jsonPath("$.managedStoreIds").value(org.hamcrest.Matchers.contains((int) otherId)));
+    mvc.perform(get(business + "/products").header("Authorization", owner))
+        .andExpect(status().isForbidden());
+    mvc.perform(
+            post(business + "/products")
+                .with(csrf())
+                .header("Authorization", owner)
+                .contentType("application/json")
+                .content(product))
+        .andExpect(status().isForbidden());
+    mvc.perform(post(business + "/cycles/close").with(csrf()).header("Authorization", platform))
+        .andExpect(status().isForbidden());
+    mvc.perform(get("/api/stores/" + otherId + "/dashboard").header("Authorization", owner))
+        .andExpect(status().isOk());
+    mvc.perform(
+            put(application)
+                .with(csrf())
+                .header("Authorization", outsider)
+                .contentType("application/json")
+                .content(corrected))
+        .andExpect(status().isForbidden());
+    mvc.perform(
+            put(business)
+                .with(csrf())
+                .header("Authorization", owner)
+                .contentType("application/json")
+                .content(corrected))
+        .andExpect(status().isForbidden());
+    mvc.perform(
+            put(application)
+                .with(csrf())
+                .header("Authorization", owner)
+                .contentType("application/json")
+                .content(corrected))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.reviewStatus").value("PENDING"))
+        .andExpect(jsonPath("$.reviewRevision").value(2))
+        .andExpect(jsonPath("$.active").value(false));
+    decide(application, platform, "APPROVED", 1, "").andExpect(status().isConflict());
+    mvc.perform(get(dashboard).header("Authorization", owner)).andExpect(status().isForbidden());
+    decide(application, platform, "APPROVED", 2, "")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.active").value(true));
+    mvc.perform(get(dashboard).header("Authorization", owner)).andExpect(status().isOk());
+    mvc.perform(get(business + "/products").header("Authorization", owner))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].code").value("AR-1"));
+    mvc.perform(get(application + "/history").header("Authorization", owner))
+        .andExpect(status().isOk())
+        .andExpect(
+            jsonPath("$[*].action")
+                .value(
+                    org.hamcrest.Matchers.contains(
+                        "STORE_REGISTERED",
+                        "STORE_OBSERVED",
+                        "STORE_RESUBMITTED",
+                        "STORE_APPROVED")))
+        .andExpect(jsonPath("$[1].reviewReason").value("Corrige la dirección"))
+        .andExpect(
+            jsonPath("$[0].storeSnapshot").value(org.hamcrest.Matchers.containsString("Lima 120")))
+        .andExpect(
+            jsonPath("$[2].storeSnapshot").value(org.hamcrest.Matchers.containsString("Lima 122")));
+
+    String secondApplication = registrations + "/" + otherId;
+    decide(secondApplication, platform, "REJECTED", 1, "Solicitud rechazada")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.reviewStatus").value("REJECTED"));
+    mvc.perform(
+            put(secondApplication)
+                .with(csrf())
+                .header("Authorization", owner)
+                .contentType("application/json")
+                .content(original))
+        .andExpect(status().isConflict());
+    decide(secondApplication, platform, "APPROVED", 1, "").andExpect(status().isConflict());
+    mvc.perform(
+            post(registrations)
+                .with(csrf())
+                .header("Authorization", owner)
+                .contentType("application/json")
+                .content(original.replace("Barrio", "Centro")))
+        .andExpect(status().isConflict());
+    mvc.perform(get("/api/stores/" + otherId + "/products").header("Authorization", owner))
+        .andExpect(status().isForbidden());
+    mvc.perform(get(dashboard).header("Authorization", owner)).andExpect(status().isOk());
+  }
+
+  @Test
+  void yieldReportIncludesDisbursementAndDatedContractualReceipts() throws Exception {
+    Purchase purchase = sales.purchase(store.id, sale(), "yield-report-contract-01");
+    var auth =
+        new UsernamePasswordAuthenticationToken(
+            administrator, null, List.of(new SimpleGrantedAuthority("ROLE_STORE_ADMIN")));
+    mvc.perform(
+            get("/api/stores/" + store.id + "/purchases/" + purchase.id + "/yield")
+                .with(authentication(auth)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.termDays").value(109))
+        .andExpect(
+            jsonPath("$.periodEffectiveYield")
+                .value(org.hamcrest.Matchers.closeTo(0.0746336924, 0.000000001), Double.class))
+        .andExpect(jsonPath("$.graceDays").value(19))
+        .andExpect(jsonPath("$.contractedReceipts").value(172.76))
+        .andExpect(jsonPath("$.contractedInterest").value(8.76))
+        .andExpect(jsonPath("$.cashFlows[0].amount").value(-164.0))
+        .andExpect(jsonPath("$.cashFlows[0].elapsedDays").value(0))
+        .andExpect(jsonPath("$.cashFlows[1].elapsedDays").value(49))
+        .andExpect(jsonPath("$.cashFlows[3].date").value("2027-01-25"));
+  }
+
+  @Test
+  void accountSeparatesHistoricalAccrualFromFutureInterestAfterTermsChange() throws Exception {
+    Purchase purchase = sales.purchase(store.id, sale(), "history-rate-accrual-01");
+    transaction.executeWithoutResult(
+        status ->
+            credit.version(
+                account.id,
+                new Terms(
+                    terms.currency(),
+                    terms.creditLimit(),
+                    terms.maxMonths(),
+                    terms.cutoffDay(),
+                    terms.cutoffTime(),
+                    terms.paymentDay(),
+                    new Rate(new BigDecimal("12"), RateType.NOMINAL, 360, 30),
+                    new Rate(new BigDecimal("18"), RateType.EFFECTIVE, 360, 0))));
+    var auth =
+        new UsernamePasswordAuthenticationToken(
+            administrator, null, List.of(new SimpleGrantedAuthority("ROLE_STORE_ADMIN")));
+    String path = "/api/stores/" + store.id + "/accounts/" + account.id;
+    clock.set(LocalDateTime.of(2026, 10, 15, 12, 0));
+    var duringGrace =
+        mvc.perform(get(path).with(authentication(auth)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.terms.compensatory.percent").value(12))
+            .andExpect(jsonPath("$.purchaseBalances[0].terms.compensatory.percent").value(24))
+            .andExpect(jsonPath("$.purchaseBalances[0].terms.penalty.percent").value(35))
+            .andReturn();
+    var grace = json.readTree(duringGrace.getResponse().getContentAsByteArray());
+    assertEquals(0, grace.get("accruedInterest").decimalValue().signum());
+    var graceBalance = grace.get("purchaseBalances").get(0);
+    assertTrue(graceBalance.get("accruedGrace").decimalValue().signum() > 0);
+    assertTrue(
+        graceBalance.get("accruedGrace").decimalValue().compareTo(purchase.graceInterest) < 0);
+    clock.set(LocalDateTime.of(2026, 11, 10, 12, 0));
+    var open =
+        mvc.perform(get(path).with(authentication(auth))).andExpect(status().isOk()).andReturn();
+    var accountView = json.readTree(open.getResponse().getContentAsByteArray());
+    var earned = accountView.get("accruedInterest").decimalValue();
+    var future = accountView.get("futureInterest").decimalValue();
+    assertEquals(0, earned.compareTo(new BigDecimal("1.65")));
+    assertTrue(future.signum() > 0);
+    assertEquals(0, earned.add(future).compareTo(accountView.get("interest").decimalValue()));
+    assertEquals(0, accountView.get("liquidation").get("total").decimalValue().signum());
+    clock.set(LocalDateTime.of(2026, 12, 6, 12, 0));
+    authenticate(administrator);
+    var due = payments.quote(store.id, account.id).obligations().getFirst();
+    assertEquals(0, due.penaltyRate().percent().compareTo(new BigDecimal("35")));
+    assertEquals(
+        0, due.effectivePenaltyRate().compareTo(terms.penalty().effective(due.lateDays())));
+    assertEquals(
+        due.penalty(),
+        pe.fiadoya.finance.domain.FinanceEngine.money(
+            due.obligation()
+                .amount
+                .multiply(due.effectivePenaltyRate(), pe.fiadoya.finance.domain.FinanceEngine.MC)));
+  }
+
+  @Test
+  void exactCustomerAccountLookupIsLimitedToTheStoreAdministrator() throws Exception {
+    var identities =
+        transaction.execute(
+            status -> {
+              var users = new ArrayList<User>();
+              for (boolean active : List.of(true, false)) {
+                User user = new User();
+                user.email = UUID.randomUUID() + "@test.invalid";
+                user.name = "Nombre privado";
+                user.passwordHash = "not-used-in-test";
+                user.role = "CUSTOMER";
+                user.active = active;
+                users.add(data.save(user));
+              }
+              return users;
+            });
+    User customerUser = identities.getFirst();
+    var admin =
+        new UsernamePasswordAuthenticationToken(
+            administrator, null, List.of(new SimpleGrantedAuthority("ROLE_STORE_ADMIN")));
+    var customerAuth =
+        new UsernamePasswordAuthenticationToken(
+            customerUser, null, List.of(new SimpleGrantedAuthority("ROLE_CUSTOMER")));
+    String base = "/api/stores/" + store.id + "/customers";
+    String lookup = base + "/account-lookup";
+    String query =
+        json.writeValueAsString(Map.of("email", customerUser.email.toUpperCase(Locale.ROOT)));
+    mvc.perform(
+            post(lookup)
+                .with(csrf())
+                .with(authentication(admin))
+                .contentType("application/json")
+                .content(query))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value(customerUser.id))
+        .andExpect(jsonPath("$.email").value(customerUser.email))
+        .andExpect(jsonPath("$.name").doesNotExist())
+        .andExpect(jsonPath("$.role").doesNotExist())
+        .andExpect(jsonPath("$.passwordHash").doesNotExist());
+    mvc.perform(
+            post(lookup)
+                .with(csrf())
+                .with(authentication(customerAuth))
+                .contentType("application/json")
+                .content(query))
+        .andExpect(status().isForbidden());
+    mvc.perform(
+            post(lookup).with(authentication(admin)).contentType("application/json").content(query))
+        .andExpect(status().isForbidden());
+    mvc.perform(get("/api/users").with(authentication(admin))).andExpect(status().isForbidden());
+    for (String email :
+        List.of(
+            identities.getLast().email, "missing@test.invalid", customerUser.email.substring(2))) {
+      mvc.perform(
+              post(lookup)
+                  .with(csrf())
+                  .with(authentication(admin))
+                  .contentType("application/json")
+                  .content(json.writeValueAsString(Map.of("email", email))))
+          .andExpect(status().isNotFound())
+          .andExpect(jsonPath("$.message").value("No existe una cuenta activa con ese correo"));
+    }
+    Store other =
+        transaction.execute(
+            status -> {
+              Store value = new Store();
+              value.name = "Comercio ajeno";
+              value.businessType = "Bodega";
+              Customer linked = new Customer();
+              linked.storeId = data.save(value).id;
+              linked.userId = administrator.id;
+              linked.documentType = "DNI";
+              linked.documentNumber = "17171717";
+              linked.firstName = "Admin";
+              linked.lastName = "Cliente";
+              data.save(linked);
+              return value;
+            });
+    mvc.perform(
+            post("/api/stores/" + other.id + "/customers/account-lookup")
+                .with(csrf())
+                .with(authentication(admin))
+                .contentType("application/json")
+                .content(query))
+        .andExpect(status().isForbidden());
+
+    Map<String, Object> input =
+        new HashMap<>(
+            Map.of(
+                "userId",
+                customerUser.id,
+                "documentType",
+                "DNI",
+                "documentNumber",
+                "25252525",
+                "firstName",
+                "Rosa",
+                "lastName",
+                "Pérez",
+                "email",
+                customerUser.email,
+                "active",
+                true,
+                "terms",
+                terms));
+    input.put("consent", false);
+    mvc.perform(
+            post(base)
+                .with(csrf())
+                .with(authentication(admin))
+                .contentType("application/json")
+                .content(json.writeValueAsString(input)))
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            jsonPath("$.message")
+                .value("Registra el consentimiento del cliente antes de vincular su cuenta"));
+    input.put("consent", true);
+    input.put("email", "different@test.invalid");
+    mvc.perform(
+            post(base)
+                .with(csrf())
+                .with(authentication(admin))
+                .contentType("application/json")
+                .content(json.writeValueAsString(input)))
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            jsonPath("$.message")
+                .value("El correo de la ficha no coincide con el de la cuenta seleccionada"));
+    input.put("email", customerUser.email);
+    var result =
+        mvc.perform(
+                post(base)
+                    .with(csrf())
+                    .with(authentication(admin))
+                    .contentType("application/json")
+                    .content(json.writeValueAsString(input)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.customer.userId").value(customerUser.id))
+            .andReturn();
+    long customerId =
+        json.readTree(result.getResponse().getContentAsByteArray())
+            .get("customer")
+            .get("id")
+            .asLong();
+    input.put("userId", Long.MAX_VALUE);
+    mvc.perform(
+            put(base + "/" + customerId)
+                .with(csrf())
+                .with(authentication(admin))
+                .contentType("application/json")
+                .content(json.writeValueAsString(input)))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.message").value("La cuenta seleccionada no existe o está inactiva"));
+    mvc.perform(get(base).with(authentication(customerAuth)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(jsonPath("$[0].customer.id").value(customerId));
+  }
+
+  private String onboardingSession(String role) throws Exception {
+    String email = UUID.randomUUID() + "@test.invalid";
+    String body =
+        json.writeValueAsString(
+            Map.of("email", email, "password", "Test-password-123", "name", "Usuario de alta"));
+    mvc.perform(
+            post("/api/auth/register").with(csrf()).contentType("application/json").content(body))
+        .andExpect(status().isOk());
+    if (role.equals("PLATFORM_ADMIN")) {
+      transaction.executeWithoutResult(
+          ignored -> data.first(User.class, "where e.email=?1", email).orElseThrow().role = role);
+    }
+    String cookie =
+        mvc.perform(
+                post("/api/auth/login").with(csrf()).contentType("application/json").content(body))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getHeader("Set-Cookie");
+    return "Bearer " + cookie.substring("FIADOYA_SESSION=".length(), cookie.indexOf(';'));
+  }
+
+  private long createRegistration(String authorization, String body) throws Exception {
+    byte[] response =
+        mvc.perform(
+                post("/api/store-registrations")
+                    .with(csrf())
+                    .header("Authorization", authorization)
+                    .contentType("application/json")
+                    .content(body))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.active").value(true))
+            .andExpect(jsonPath("$.reviewStatus").value("PENDING"))
+            .andReturn()
+            .getResponse()
+            .getContentAsByteArray();
+    return json.readTree(response).get("id").asLong();
+  }
+
+  private org.springframework.test.web.servlet.ResultActions decide(
+      String application, String authorization, String decision, int revision, String reason)
+      throws Exception {
+    return mvc.perform(
+        post(application + "/review")
+            .with(csrf())
+            .header("Authorization", authorization)
+            .contentType("application/json")
+            .content(
+                json.writeValueAsString(
+                    Map.of("status", decision, "revision", revision, "reason", reason))));
+  }
+
+  @Test
   void incompatibleCurrencyModalityAndTermsAreRejected() {
     transaction.executeWithoutResult(
         status -> {
@@ -340,7 +795,8 @@ class WorkflowIntegrationTest {
   }
 
   @Test
-  void laterBillingCycleIncludesInstallmentsFromPreviousPurchasesAndIsIdempotent() {
+  void laterBillingCycleIncludesInstallmentsFromPreviousPurchasesAndIsIdempotent()
+      throws Exception {
     Purchase purchase = sales.purchase(store.id, sale(), "cycle-installment-key");
     LocalDateTime novemberCutoff = LocalDateTime.of(2026, 11, 15, 23, 59);
     assertEquals(2, cycles.close(store.id, novemberCutoff));
@@ -364,6 +820,25 @@ class WorkflowIntegrationTest {
             throw new IllegalStateException(exception);
           }
         });
+    clock.set(novemberCutoff);
+    var auth =
+        new UsernamePasswordAuthenticationToken(
+            administrator, null, List.of(new SimpleGrantedAuthority("ROLE_STORE_ADMIN")));
+    String base = "/api/stores/" + store.id;
+    mvc.perform(post(base + "/cycles/close").with(csrf()).with(authentication(auth)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.generated").value(0))
+        .andExpect(jsonPath("$.status.nextCutoff").value("2026-12-15T23:59:00"))
+        .andExpect(jsonPath("$.status.closures.length()").value(2))
+        .andExpect(jsonPath("$.status.closures[0].customerName").value("Juan Pérez"))
+        .andExpect(jsonPath("$.status.closures[0].currency").value("PEN"));
+    mvc.perform(get(base + "/cycles").with(authentication(auth)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.closures[0].cycle.cutoff").value("2026-11-15T23:59:00"));
+    mvc.perform(get(base + "/audit").with(authentication(auth)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].actorName").value(administrator.name))
+        .andExpect(jsonPath("$[0].action").value("PURCHASE"));
   }
 
   @Test

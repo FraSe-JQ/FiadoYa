@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1830" viewBox="0 0 1000 610">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="25" y="25" width="280" height="160" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="25" y="25" width="280" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="165.0" y="52" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">credit_accounts</text>
+<text x="39" y="92" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">PK id</text>
+<text x="39" y="117" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">FK customer_id, store_id</text>
+<text x="39" y="142" text-anchor="start" font-family="Arial" font-size="19" font-weight="400" fill="#17202B">used: capital pendiente</text>
+<rect x="360" y="25" width="280" height="195" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="360" y="25" width="280" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="500.0" y="52" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">payments</text>
+<text x="374" y="90" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">PK id; FK account_id, store_id</text>
+<text x="374" y="113" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">FK actor_id → users</text>
+<text x="374" y="136" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">paid_at, received, method</text>
+<text x="374" y="159" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">penalty, interest, principal</text>
+<text x="374" y="182" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">remaining_capital</text>
+<rect x="695" y="25" width="280" height="195" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="695" y="25" width="280" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="835.0" y="52" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">payment_allocations</text>
+<text x="709" y="90" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">PK id; FK payment_id</text>
+<text x="709" y="113" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">FK obligation_id (UK)</text>
+<text x="709" y="136" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">penalty, interest, principal</text>
+<text x="709" y="159" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">0..1 pago por obligación</text>
+<rect x="25" y="355" width="280" height="180" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="25" y="355" width="280" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="165.0" y="382" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">billing_cycles</text>
+<text x="39" y="420" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">PK id; FK account_id, store_id</text>
+<text x="39" y="443" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">cutoff, generated_at</text>
+<text x="39" y="466" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">snapshot_json</text>
+<text x="39" y="489" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">UK (account_id, cutoff)</text>
+<rect x="360" y="355" width="280" height="180" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="360" y="355" width="280" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="500.0" y="382" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">audit_logs</text>
+<text x="374" y="420" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">PK id</text>
+<text x="374" y="443" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">FK actor_id → users</text>
+<text x="374" y="466" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">FK store_id → stores</text>
+<text x="374" y="489" text-anchor="start" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">action, resource, occurred_at</text>
+<rect x="695" y="355" width="280" height="180" fill="#F5F7FA" stroke="#596778" stroke-width="1"/>
+<rect x="695" y="355" width="280" height="38" fill="#E7EDF4" stroke="#596778" stroke-width="1"/>
+<text x="835.0" y="382" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17202B">payment_obligations</text>
+<text x="709" y="421" text-anchor="start" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">PK id</text>
+<text x="709" y="445" text-anchor="start" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">FK purchase_id, account_id</text>
+<text x="709" y="469" text-anchor="start" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">due_date, amount</text>
+<text x="709" y="493" text-anchor="start" font-family="Arial" font-size="18" font-weight="400" fill="#17202B">principal, interest, paid</text>
+<polyline points="305,105 360,105" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="360.0,105.0 352.3333333333333,108.33333333333333 352.3333333333333,101.33333333333333" fill="#35485F"/>
+<rect x="312.1666666666667" y="74" width="41.666666666666664" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="333" y="91" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">1 : N</text>
+<polyline points="640,105 695,105" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="695.0,105.0 687.3333333333334,108.33333333333333 687.3333333333334,101.33333333333333" fill="#35485F"/>
+<rect x="647.1666666666666" y="74" width="41.666666666666664" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="668" y="91" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">1 : N</text>
+<polyline points="165,185 165,355" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="165.0,355.0 161.33333333333334,347.3333333333333 168.33333333333334,347.3333333333333" fill="#35485F"/>
+<rect x="144.16666666666666" y="255" width="41.666666666666664" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="165" y="272" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">1 : N</text>
+<polyline points="835,355 835,220" fill="none" stroke="#35485F" stroke-width="1.4"/>
+<polygon points="835.0,220.0 838.3333333333334,227.33333333333334 831.3333333333334,227.33333333333334" fill="#35485F"/>
+<rect x="806.3333333333334" y="275" width="57.333333333333336" height="22" fill="white" stroke="white" stroke-width="1"/>
+<text x="835" y="292" text-anchor="middle" font-family="Arial" font-size="17" font-weight="400" fill="#17202B">1 : 0..1</text>
+</svg>

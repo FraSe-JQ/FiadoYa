@@ -11,6 +11,12 @@ import java.util.List;
 public final class EffectiveYieldCalculator {
   public record Flow(LocalDate date, BigDecimal amount) {}
 
+  public BigDecimal periodYield(BigDecimal annualYield, int durationDays) {
+    BigDecimal exponent = BigDecimal.valueOf(durationDays).divide(BigDecimal.valueOf(360), MC);
+    return BigDecimalMath.pow(BigDecimal.ONE.add(annualYield), exponent, MC)
+        .subtract(BigDecimal.ONE, MC);
+  }
+
   /** Resuelve -P+sum(Fk/(1+r)^(dk/360))=0 por bisección decimal; r es TEA decimal. */
   public BigDecimal annualYield(BigDecimal principal, LocalDate origin, List<Flow> flows) {
     BigDecimal low = BigDecimal.ZERO, high = new BigDecimal("1000");

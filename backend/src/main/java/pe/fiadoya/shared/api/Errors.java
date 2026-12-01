@@ -42,4 +42,15 @@ public class Errors {
             Map.of(
                 "message", "Registro duplicado o conflicto de integridad. Actualice la consulta."));
   }
+
+  public static class Conflict extends RuntimeException {
+    public Conflict(String message) {
+      super(message);
+    }
+  }
+
+  @ExceptionHandler(Conflict.class)
+  ResponseEntity<?> conflict(Conflict e) {
+    return ResponseEntity.status(409).body(Map.of("message", e.getMessage()));
+  }
 }

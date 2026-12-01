@@ -38,6 +38,22 @@ public class CustomerController {
       boolean active,
       @NotNull Terms terms) {}
 
+  public record AccountLookup(@NotBlank @Email @Size(max = 255) String email) {}
+
+  public record LinkableAccount(Long id, String email) {}
+
+  @PostMapping("/stores/{storeId}/customers/account-lookup")
+  public LinkableAccount lookup(@PathVariable Long storeId, @Valid @RequestBody AccountLookup r) {
+    access.store(storeId, true);
+    String email = normalizedEmail(r.email());
+    User user =
+        data.first(User.class, "where e.email=?1 and e.active=true", email)
+            .filter(u -> normalizedEmail(u.email).equals(email))
+            .orElseThrow(
+                () -> new NoSuchElementException("No existe una cuenta activa con ese correo"));
+    return new LinkableAccount(user.id, user.email);
+  }
+
   @GetMapping("/stores/{storeId}/customers")
   public Object customers(@PathVariable Long storeId) {
     access.store(storeId, false);
@@ -62,7 +78,7 @@ public class CustomerController {
   @PostMapping("/stores/{storeId}/customers")
   public Object customer(@PathVariable Long storeId, @Valid @RequestBody CustomerInput r) {
     access.store(storeId, true);
-    validateDocument(r);
+    validate(r);
     Customer c = new Customer();
     c.storeId = storeId;
     copy(c, r);
@@ -81,10 +97,10 @@ public class CustomerController {
   public Object editCustomer(
       @PathVariable Long storeId, @PathVariable Long id, @Valid @RequestBody CustomerInput r) {
     access.store(storeId, true);
-    validateDocument(r);
     Customer c = data.get(Customer.class, id);
     if (!c.storeId.equals(storeId))
       throw new org.springframework.security.access.AccessDeniedException("Cliente ajeno");
+    validate(r);
     Account account =
         data.lock(
             Account.class, data.first(Account.class, "where e.customerId=?1", id).orElseThrow().id);
@@ -98,17 +114,29 @@ public class CustomerController {
     return c;
   }
 
-  private void validateDocument(CustomerInput r) {
+  private void validate(CustomerInput r) {
     if ((r.documentType().equals("DNI") && !r.documentNumber().matches("[0-9]{8}"))
         || (r.documentType().equals("RUC") && !r.documentNumber().matches("[0-9]{11}")))
       throw new IllegalArgumentException(
-          "DNI: 8 dataígitos; RUC: 11 dataígitos. Validación solo de formato");
+          "DNI: 8 dígitos; RUC: 11 dígitos. Validación solo de formato");
     if (r.userId() != null) {
-      User u = data.get(User.class, r.userId());
-      if (!u.email.equalsIgnoreCase(r.email()) || !r.consent())
+      if (!r.consent())
         throw new IllegalArgumentException(
-            "Vincular usuario requiere correo coincidente y consentimiento");
+            "Registra el consentimiento del cliente antes de vincular su cuenta");
+      User user =
+          data.first(User.class, "where e.id=?1 and e.active=true", r.userId())
+              .orElseThrow(
+                  () ->
+                      new NoSuchElementException(
+                          "La cuenta seleccionada no existe o está inactiva"));
+      if (!normalizedEmail(user.email).equals(normalizedEmail(r.email())))
+        throw new IllegalArgumentException(
+            "El correo de la ficha no coincide con el de la cuenta seleccionada");
     }
+  }
+
+  private static String normalizedEmail(String email) {
+    return email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
   }
 
   private void copy(Customer c, CustomerInput r) {

@@ -124,6 +124,7 @@ public class AuthController {
         "managedStoreIds",
         data.list(Membership.class, "where e.userId=?1", user.id).stream()
             .map(membership -> membership.storeId)
+            .filter(id -> !data.get(Store.class, id).reviewSuspended())
             .toList());
     return result;
   }

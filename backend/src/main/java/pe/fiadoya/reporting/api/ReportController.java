@@ -1,10 +1,13 @@
 package pe.fiadoya.reporting.api;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import pe.fiadoya.finance.domain.FinanceEngine;
 import pe.fiadoya.iam.application.Access;
 import pe.fiadoya.reporting.application.CycleService;
 import pe.fiadoya.reporting.domain.EffectiveYieldCalculator;
@@ -31,13 +34,41 @@ public class ReportController {
   @PostMapping("/stores/{storeId}/cycles/close")
   public Object close(@PathVariable Long storeId) {
     access.store(storeId, true);
-    return Map.of("generated", cycles.close(storeId, clock.now()));
+    LocalDateTime asOf = clock.now();
+    return Map.of("generated", cycles.close(storeId, asOf), "status", cycles.status(storeId, asOf));
   }
+
+  @GetMapping("/stores/{storeId}/cycles")
+  public CycleService.Status cycles(@PathVariable Long storeId) {
+    access.store(storeId, true);
+    return cycles.status(storeId, clock.now());
+  }
+
+  public record AuditEntry(@JsonUnwrapped Audit audit, String actorName) {}
 
   @GetMapping("/stores/{storeId}/audit")
   public Object audit(@PathVariable Long storeId) {
-    access.store(storeId, true);
-    return data.list(Audit.class, "where e.storeId=?1 order by e.id desc", storeId);
+    Store store = access.store(storeId, true);
+    boolean canReadReview = access.platform() || access.user().id.equals(store.applicantId);
+    var events =
+        data.list(
+            Audit.class,
+            canReadReview
+                ? "where e.storeId=?1 order by e.id desc"
+                : "where e.storeId=?1 and e.reviewRevision is null order by e.id desc",
+            storeId);
+    Set<Long> actors = new HashSet<>();
+    for (Audit event : events) if (event.actorId != null) actors.add(event.actorId);
+    Map<Long, String> names = new HashMap<>();
+    if (!actors.isEmpty())
+      for (User actor : data.list(User.class, "where e.id in ?1", actors))
+        names.put(
+            actor.id,
+            actor.name == null || actor.name.isBlank() ? "Usuario sin nombre" : actor.name);
+    return events.stream()
+        .map(
+            event -> new AuditEntry(event, names.getOrDefault(event.actorId, "Usuario sin nombre")))
+        .toList();
   }
 
   @GetMapping("/stores/{storeId}/purchases/{id}/yield")
@@ -50,15 +81,42 @@ public class ReportController {
         data.list(Obligation.class, "where e.purchaseId=?1 order by e.number", id).stream()
             .map(o -> new EffectiveYieldCalculator.Flow(o.dueDate, o.amount))
             .toList();
+    LocalDate origin = purchase.purchasedAt.toLocalDate();
+    List<CashFlow> cashFlows = new ArrayList<>();
+    cashFlows.add(new CashFlow(origin, 0, purchase.financed.negate()));
+    for (var flow : flows) {
+      cashFlows.add(
+          new CashFlow(flow.date(), FinanceEngine.days(origin, flow.date()), flow.amount()));
+    }
+    BigDecimal contracted =
+        flows.stream()
+            .map(EffectiveYieldCalculator.Flow::amount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    var calculator = new EffectiveYieldCalculator();
+    BigDecimal annualYield = calculator.annualYield(purchase.financed, origin, flows);
+    int termDays = cashFlows.getLast().elapsedDays();
     return Map.of(
         "annualEffectiveYield",
-        new EffectiveYieldCalculator()
-            .annualYield(purchase.financed, purchase.purchasedAt.toLocalDate(), flows),
+        annualYield,
+        "periodEffectiveYield",
+        calculator.periodYield(annualYield, termDays),
         "flows",
         flows,
+        "cashFlows",
+        cashFlows,
+        "termDays",
+        termDays,
+        "graceDays",
+        purchase.mode.equals("INSTALLMENTS") ? FinanceEngine.days(origin, purchase.periodZero) : 0,
+        "contractedReceipts",
+        contracted,
+        "contractedInterest",
+        contracted.subtract(purchase.financed),
         "description",
         "Rendimiento contractual del financiamiento; excluye costos, mora y rentabilidad global");
   }
+
+  public record CashFlow(LocalDate date, int elapsedDays, BigDecimal amount) {}
 
   @GetMapping(value = "/stores/{storeId}/accounts/{id}/export.csv", produces = "text/csv")
   public org.springframework.http.ResponseEntity<String> csv(

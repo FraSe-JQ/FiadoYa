@@ -288,7 +288,7 @@ test("cliente consulta únicamente sus cuentas en dos comercios", async ({
     page.getByRole("heading", { name: "Cuenta corriente", exact: true }),
   ).toBeVisible();
   await expect(page.locator("#store-switch option")).toHaveCount(2);
-  await expect(page.locator("nav button")).toHaveCount(2);
+  await expect(page.locator("nav button")).toHaveCount(3);
   const originalAccount = await page.locator("#account-select").inputValue();
   await page.locator("#store-switch").selectOption({ index: 1 });
   await expect(page.locator("#account-select")).not.toHaveValue(
@@ -362,7 +362,7 @@ test("administrador de un comercio consulta solo su cuenta como cliente en otro"
   await expect(
     page.getByRole("heading", { name: "Cuenta corriente", exact: true }),
   ).toBeVisible();
-  await expect(page.locator("nav button")).toHaveCount(2);
+  await expect(page.locator("nav button")).toHaveCount(3);
   await expect(page.locator("#account-select option")).toHaveCount(2);
   await expect(page.locator(".account-heading h3")).toHaveText("Ana Torres");
   await page.screenshot({

@@ -12,7 +12,9 @@ La convención es **30E/360 con todos los finales de mes normalizados a 30, incl
 
 ## 4.1 Conversión de tasas
 
-Efectiva de D días: i(d)=(1+i(D))^(d/D)-1. Nominal j de D días con capitalización cada c días: m=D/c; i(d)=(1+j/m)^(d/c)-1. D y c deben ser compatibles, enteros y positivos; c divide a D. TEA=i(360), TEM=i(30), TED=i(1). El mismo algoritmo convierte tasas compensatorias y moratorias. La biblioteca big-math ejecuta la potenciación decimal; las fórmulas permanecen visibles en InterestRateConverter.
+Para una tasa efectiva de D días, `i(d) = (1 + i(D))^(d/D) − 1`. Para una tasa nominal j de D días capitalizable cada c días, `i(d) = (1 + j·c/D)^(d/c) − 1`. Los porcentajes se convierten a fracciones antes de aplicar las fórmulas. D y c son enteros entre 1 y 360 y, para nominales, c ≤ D. La expresión admite cocientes fraccionarios como 360/7. La división y la potencia usan 50 cifras significativas de trabajo y la tasa resultante se devuelve con 34. El redondeo monetario se aplica a los importes.
+
+TEA = i(360), TEM = i(30) y TED = i(1). Una nominal anual de 24% con capitalización cada 30 días equivale a una TEM de 2%. Capitalizada cada 7 días, equivale aproximadamente a 2.015387933651425%. La misma fórmula se usa para el interés compensatorio y el moratorio. `InterestRateConverter` aplica la potencia decimal con big-math.
 
 ## 4.2 Ciclo y calendario
 
@@ -23,6 +25,8 @@ Compra <= fecha-hora de corte pertenece al ciclo actual. Una compra posterior pe
 d=days30_360(compra,pagoCiclo); Igracia=round(P*i(d),2); Pg=P+Igracia. Para cuotas, el periodo cero es el final de gracia y la primera cuota vence un mes después. Para pago único no se capitaliza gracia en la línea: el interés se muestra como compensatorio de la obligación.
 
 ## 4.4 Método francés
+
+En la cuenta corriente, el interés compensatorio programado pendiente se separa en devengado al corte y futuro. Para cuotas vencidas o exigibles se toma el interés programado completo. Para un período abierto se aplica la tasa compensatoria histórica al saldo inicial por los días comerciales transcurridos, hasta el importe programado. La mora se calcula con la tasa moratoria histórica. La gracia capitalizada forma parte del capital y su parte devengada se muestra en el detalle, sin sumarse de nuevo al total.
 
 C=Pg*[TEM*(1+TEM)^n]/[(1+TEM)^n-1]. Para TEM=0: C=Pg/n. Cada periodo utiliza interés=round(saldoInicial*TEM,2), amortización=C-interés y saldoFinal=saldoInicial-amortización. La última amortización equivale a todo el saldo inicial y la cuota final se ajusta. Se impide amortización negativa.
 
